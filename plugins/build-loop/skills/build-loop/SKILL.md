@@ -11,9 +11,9 @@ The full playbook is in `references/playbook.md`. Read it before you set up a pr
 
 Follow the section "Start a project from this playbook" in `references/playbook.md`. In short:
 
-1. Ask the owner for the product spec (or a short description) and the stack. Do not start before you have it.
+1. Check that this session lists the `pstack:poteto-mode` skill. Without it, stop and give the owner the pstack install lines from the README. Then ask the owner for the product spec (or a short description) and the stack. Do not start before you have it.
 2. Ask which screens the first version needs and what each one does, and write the screen list into the spec. For web apps, recommend React with shadcn/ui unless the owner chooses another stack. Recommend that the "Look and brand" questions (name, colors, feel, logo state) wait until the first screens work plain; ask them now only if the owner already has a brand or wants the design system started.
-3. Do Day 0: repo, one check command (tested to fail when a test fails), seed data and one rebuild command, fakes for every outside service, the `verify` skill and the `Verified:` trailer hook, the spec with "Done when" IDs, the rules file, the review lessons file, `docs/design/`, a role file in `docs/roles/` for each role, and the line `Build loop version: <newest version in references/changelog.md>` in the rules file.
+3. Do Day 0: repo, one check command (tested to fail when a test fails), seed data and one rebuild command, fakes for every outside service, the `verify` skill (written by `pstack:create-verification-skill`), the `Verified:` trailer hook, the two pstack files (`.agents/playbooks/build-loop.md` and `.claude/pstack-models.md`), the spec with "Done when" IDs, the rules file, the review lessons file, `docs/design/`, a role file in `docs/roles/` for each role, and the line `Build loop version: <newest version in references/changelog.md>` in the rules file.
 4. Write the project instructions (roles, owners, the 8-step loop, the four design paths, ground rules) and give the owner the first message for each role thread.
 5. Tell the owner what is done and what still needs their answer, in one list.
 
@@ -50,6 +50,15 @@ Ask in order and stop at the first match:
 
 Plain first builds the page plain, then designs it once it works. Design first has the Designer update the frames and the design spec before the builder builds, in one pass, to the frames.
 
+## pstack (summary)
+
+The loop needs the pstack plugin. Full rules: "pstack skills" in the playbook.
+
+- Builder and App builder build with pstack's router, `pstack:poteto-mode`, at step 4. The goal is the spec section. A change to one file with an obvious test is built directly.
+- The project file `.agents/playbooks/build-loop.md` makes the router stop before its pull request step and go to step 5 of the loop.
+- The repo turns pstack's startup hook off with `.claude/pstack-models.md`. Builders call the router by name.
+- The loop calls a few other pstack skills at fixed steps: `create-verification-skill` at Day 0, `blast-radius`, `no-comments` on new suppression lines, `thermo-nuclear-code-quality-review`, the formal verification skills, and `correct` when a defect kind repeats.
+
 ## Role threads (summary)
 
 A role lasts for the project; a thread does not. Full rules: "Keep role threads small" in the playbook.
@@ -68,7 +77,6 @@ A role lasts for the project; a thread does not. Full rules: "Keep role threads 
 - The repo is the source of truth for specs, design spec text, and rules. They change in the same commit as the code.
 - One owner per area. Send a request to the owner; two threads never edit the same code.
 - Commits are the queue; notices are the doorbell. Reviewers and docs work from the git log, from the last commit they processed.
-- Lessons move left. A defect kind found twice becomes a lesson with a trigger, added in the fix commit.
 - One list of questions waits on the owner, each with a recommended answer. Work continues on the recommendation unless the step cannot be undone.
 - Only P0 and P1 findings go to the owner.
 
@@ -84,11 +92,10 @@ A role lasts for the project; a thread does not. Full rules: "Keep role threads 
 - New gates start in observe mode (log only). The owner chooses when they block.
 - Review the reviewer. Each bug that got past review goes into a replay set; a miss that was visible in the diff becomes a lesson.
 - Each lesson has a trigger (the kind of diff), a check, and a source. The reviewer checks only matching lessons, marks bugs that were already on main as "pre-existing", and prunes stale lessons.
-- Optional skills: where the pstack plugin is installed, the loop calls a few of its skills at fixed steps, and turns its startup hook off in the repo. Without pstack, each step runs as written. Full rules: "Optional skills" in the playbook.
 - Invariants (money, ledgers, idempotent retries) get property tests: seeded random commands through the real API, every rule checked after each command. Use what the test framework already has before you add a library.
 - Native apps: a UI test target runs the touched screens on a simulator in CI against in-memory sample data and keeps the screenshots.
 
 ## Simplicity rules
 
-- Subtract first. Before you add code, remove what the change makes unneeded. Count lines on the real diff before you call a change a simplification.
+- Count lines on the real diff before you call a change a simplification.
 - One rule, one place. A business rule lives in one place that every path calls. A client that shows the same result asks the server, or shares the same test cases.

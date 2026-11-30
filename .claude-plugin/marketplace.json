@@ -6,7 +6,7 @@
         {
             "name": "build-loop",
             "source": "./plugins/build-loop",
-            "description": "Playbook skill, verify skill template, and an observe-mode Verified: trailer hook for running a project with AI agent threads."
+            "description": "Playbook skill, pstack project playbook, and an observe-mode Verified: trailer hook for running a project with AI agent threads. Needs the pstack plugin."
         }
     ]
 }

@@ -1,12 +1,12 @@
 # Build Loop Playbook
 
-Contents: What this is · Start a project from this playbook · Design tool · Design system · Roles · Day 0 setup · Repo starter files · Pick the design path for each change · How one change moves · Keep role threads small · Ground rules · Starter prompts · Lessons from running the loop · Verification
+Contents: What this is · Start a project from this playbook · Design tool · Design system · Roles · Day 0 setup · Repo starter files · Pick the design path for each change · How one change moves · pstack skills · Keep role threads small · Ground rules · Starter prompts · Lessons from running the loop · Verification
 
 ## What this is
 
 This playbook runs a software project with one human owner and a small team of AI agent threads. Each role has one job, and every change goes around the same loop.
 
-Use it when you build a real product mostly with AI agents and you want speed without losing track of what was built and why. You need a tool that runs several agent threads with shared memory and a shared folder, plus a git host and a design tool. We ran it with Claude projects, GitHub, and Figma.
+Use it when you build a real product mostly with AI agents and you want speed without losing track of what was built and why. You need a tool that runs several agent threads with shared memory and a shared folder, plus a git host, a design tool, and the pstack plugin (see "pstack skills"). We ran it with Claude projects, GitHub, and Figma.
 
 Six ideas carry the loop:
 
@@ -23,7 +23,7 @@ The loop: Ask → Spec → Design path → Build and design → Verify → Notif
 
 Make a new project in your agent tool and write: "Set up this project with the build loop." The agent then asks you about the product and does the Day 0 setup with you.
 
-**Instructions for the agent.** When someone asks you to set up a project from this file, do these steps in order. Ask the questions in small groups, give a recommended answer for each one, and wait for the answers before you write files.
+**Instructions for the agent.** When someone asks you to set up a project from this file, first check that this session lists the `pstack:poteto-mode` skill. If it does not, stop and give the owner the pstack install lines from the README. Then do these steps in order. Ask the questions in small groups, give a recommended answer for each one, and wait for the answers before you write files.
 
 1. **The product.** Ask: What are we building, and for whom? What problem does it solve? What must the first version do, and what is out of scope? Is there a spec, a document, or an older app to start from? If the person has a spec, read it. If not, write a first draft of `docs/spec.md` from the answers and ask the person to check it.
 2. **Screens.** Ask which screens the first version needs and what each one does. Write the screen list into `docs/spec.md`: each screen, its actions, and the API calls it uses.
@@ -90,7 +90,7 @@ Set up the repo before the first ask, so every thread starts from the same files
 1. **Create the repo** with the starter files in the next section.
 2. **Make one check command** that runs lint, type checks, front-end tests, and back-end tests, for example `npm run ci` or `composer ci:check`. Builders run it before every push. CI runs the same command when you have CI. Test that it exits non-zero when any step fails: break one test on purpose and run it. A check command that prints a failure and exits 0 is worse than none.
 3. **Make seed data and fakes.** Add synthetic users for each role, sample records, and one command that rebuilds the database. Add a fake for each outside service (payments, email, AI models), so the app runs with no outside accounts. Tests, walkthroughs, screenshots, demos, and the verify skill all use them.
-4. **Add the verify skill and the trailer hook.** Copy the `verify` skill template into the repo and fill in its start command, seed users, and URLs. Add the `Verified:` trailer hook in observe mode (see "Verification" below). Where pstack is installed, add `.claude/pstack-models.md` with the line `session hook: off` (see "Optional skills").
+4. **Add the verify skill, the trailer hook, and the pstack files.** Once the app starts with the seed data, run `pstack:create-verification-skill` with the requirements in "Verification" below. It writes the `verify` skill into the repo and proves it with one run. Add the `Verified:` trailer hook in observe mode. Copy `templates/pstack-playbook.md` to `.agents/playbooks/build-loop.md`, and add `.claude/pstack-models.md` with the line `session hook: off` (see "pstack skills").
 5. **Create the project.** Connect the repo, the design tool, and other services. Connect the design tool's MCP server to every agent tool you use, so each one can read the design system and the frames. Paste the ground rules (below) into the project instructions.
 6. **Write the role files and start the threads.** Write `docs/roles/<role>.md` for each role from its starter prompt (below). Start each thread with the first message in "Handover".
 7. **Seed the memory.** Write who owns what, and your standing approvals, for example "Builder pushes to main when the check command passes."
@@ -225,7 +225,6 @@ Build loop version: <version>
 - A change to a check file (review lessons, test config, gate scripts, hooks) goes in its own commit, reviewed before the change that depends on it.
 
 ## Simplicity
-- Subtract first. Before you add code, look for code, a rule, or a step that the change makes unneeded, and remove it in the same change.
 - One rule, one place. A business rule lives in one place that every path calls. A client that must show the same result asks the server, or uses the same rule with tests that share the same cases.
 
 ## Threads
@@ -279,11 +278,11 @@ A change goes around the loop in eight steps. Small fixes skip step 2. No change
 1. **Ask.** The owner writes the ask in the project chat. The Coordinator sends it to the thread that owns the area, or starts a thread for new work.
 2. **Spec.** The owning thread writes or changes the spec section first: goal, scope, and "Done when" checks with IDs. For a new feature, it grills the owner first (see "Grill the spec for a new feature"). The owner approves any change in scope.
 3. **Design path.** The Coordinator picks the design path for the change, and it is written in the spec section or the routing message (see "Pick the design path for each change").
-4. **Build and design.** The builder and the Designer work in the order the design path gives, with tests for each "Done when" check. On plain first, the builder builds the plain page and takes it through steps 5 to 8; the design and the visual pass follow later as a second trip from this step. On design first, the Designer updates the frames and the design spec, and then the builder builds to them.
-5. **Verify, then push.** The builder rebases on main and runs the full check command. Then it runs the `verify` skill: it starts the app with seed data and fakes, drives the changed flow in a real browser (a simulator for a native app), and saves screenshots. Each commit ends with a `Verified:` trailer that says what ran. The builder pushes only when both pass. Where pstack is installed, the builder also makes the step 5 calls in "Optional skills".
+4. **Build and design.** The builder and the Designer work in the order the design path gives, with tests for each "Done when" check. The builder builds with pstack's router, `pstack:poteto-mode` (see "pstack skills"). On plain first, the builder builds the plain page and takes it through steps 5 to 8; the design and the visual pass follow later as a second trip from this step. On design first, the Designer updates the frames and the design spec, and then the builder builds to them.
+5. **Verify, then push.** The builder rebases on main and runs the full check command. Then it runs the `verify` skill: it starts the app with seed data and fakes, drives the changed flow in a real browser (a simulator for a native app), and saves screenshots. Each commit ends with a `Verified:` trailer that says what ran. The builder pushes only when both pass. The builder also makes the step 5 calls in "pstack skills".
 6. **Notify.** After each push, the builder sends Reviewer the commit range, one line, and the verify screenshots. It also tells Documentation when users will see the change.
-7. **Check.** Reviewer reviews the exact pushed commits against the spec, and against the rule files as they were on main before the change (so a change cannot loosen its own checks). The Designer compares screenshots to the frames, the Walkthrough tester runs the checklist items for the touched spec IDs, and Documentation updates the articles. In each broad pass, Reviewer also makes the step 7 calls in "Optional skills".
-8. **Return.** Findings go to the owning thread with file, line, and fix. Only P0 and P1 go to the owner. The fix goes around the same loop. When a defect kind repeats, the fixing thread tries to make it impossible with a test before it writes a text lesson (step 8 in "Optional skills").
+7. **Check.** Reviewer reviews the exact pushed commits against the spec, and against the rule files as they were on main before the change (so a change cannot loosen its own checks). The Designer compares screenshots to the frames, the Walkthrough tester runs the checklist items for the touched spec IDs, and Documentation updates the articles. In each broad pass, Reviewer also makes the step 7 calls in "pstack skills".
+8. **Return.** Findings go to the owning thread with file, line, and fix. Only P0 and P1 go to the owner. The fix goes around the same loop. When a defect kind repeats, the fixing thread runs `pstack:correct` (step 8 in "pstack skills").
 
 ## Grill the spec for a new feature
 
@@ -307,27 +306,37 @@ A spec written in one pass leaves gaps that show up later as bugs and rework. Fo
 **Model check for risky flows.** Some flows break only when steps happen in a rare order: two people act at once, a retry arrives after a timeout, a payment step fails half way. Tests rarely reach these orders. For a flow where such an order loses money or data, the grill marks the flow, and the builder adds a model check to the property tests:
 
 - TLA+ with the TLC model checker is the default. It checks every order of steps in a small model of the flow. TLC needs Java, which is a developer tool only and never ships with the app. A new tool needs the owner's OK in each project.
-- Where pstack is installed, `pstack:create-formal-verification-skill` writes the model and a project skill that reruns it, `pstack:statechart` draws the model as a state chart and shows each broken rule as the shortest path to it, and `pstack:maintain-formal-verification-skill` brings a model back in line after the code changes.
+- `pstack:create-formal-verification-skill` writes the model and a project skill that reruns it, `pstack:statechart` draws the model as a state chart and shows each broken rule as the shortest path to it, and `pstack:maintain-formal-verification-skill` brings a model back in line after the code changes.
 - A model checks a model, not the app. Replay each broken path as a test against the real code before you call it a bug.
 - Keep it to the few flows that matter (one to three in a product). Property tests stay the everyday check.
 
-## Optional skills
+## pstack skills
 
-The loop calls some skills from the pstack plugin (https://github.com/michael-denyer/pstack-claude) at fixed steps. pstack is optional. The loop calls a skill only when the session lists it as a `pstack:` skill. When it does not, the step runs as written above, and no step fails or waits because pstack is missing. Do not copy pstack text into a project.
+The loop needs the pstack plugin (https://github.com/michael-denyer/pstack-claude), version 0.9.57 or newer. pstack owns how the code gets written. The loop owns the spec, the design path, the verify step, the push, and the merge. Do not copy pstack text into a project.
 
-| Step | Who | Skill | When | Without pstack |
-| --- | --- | --- | --- | --- |
-| 2. Spec | Owning thread | `pstack:blast-radius` | The ask states a fact about existing code ("make X public", "X already handles Y"). It proves the fact and lists what reads X before the spec is written. | Read the code. Write the fact as an open question in the spec. |
-| 2. Spec | Builder | `pstack:create-formal-verification-skill` | The grill marked a risky flow (see "Model check for risky flows"). | Property tests only. |
-| 5. Verify, then push | Builder | `pstack:blast-radius` | The diff touches money, sign-in, permissions, tenancy, or migrations. Put the proof output in the Reviewer notice. | The check command and `verify`, as written. |
-| 5. Verify, then push | Builder | `pstack:no-comments`, limited to the new suppression lines | The diff adds a lint or type suppression (`eslint-disable`, `@ts-ignore`, `@phpstan-ignore`, and similar). | Remove the suppression, or write the reason on its line. |
-| 7. Check, broad pass | Reviewer | `pstack:thermo-nuclear-code-quality-review` | Once in each broad pass, on the commits since the last pass. Send only findings that delete code or split a file over 1,000 lines, as P2 or P3. | The broad pass, as written. |
-| 7. Check, broad pass | Reviewer | `pstack:maintain-formal-verification-skill` | The project has model checks, and covered code changed since their last sync. | Rerun the model checks by hand. |
-| 8. Return | Fixing thread | `pstack:correct` | A defect kind is found a second time. It tries, in order, a change of structure, a type, a lint or arch test whose error names the fix, and a test. It writes a text lesson only when none works. The new check must fail on the real past defect. | A text lesson with a trigger. |
+**Builders build with the router.** At step 4, Builder and App builder run `pstack:poteto-mode`. The goal is the spec section, and its "Done when" checks are the success criteria. The router picks one of its own playbooks for the change (for example Feature, Bug fix, or Refactoring). A change to one file with an obvious test is built directly, with no router.
 
+**The router stops before the pull request.** The router's playbooks end with "Opening a PR", which has its own branch and pull request rules. The project file `.agents/playbooks/build-loop.md` replaces that step with step 5 of the loop. Copy it from `templates/pstack-playbook.md`. Before each run, the router checks this file against its own playbooks and reports a line that no longer matches, which can happen after a pstack update. Fix the file before you build. The router's Shipping and Babysit playbooks are not used, because steps 5 to 8 of the loop replace them.
+
+**The startup hook stays off.** pstack has a startup hook that sends every session to the router. Only the builders use the router, and they call it by name. Turn the hook off in the repo: add `.claude/pstack-models.md` with the line `session hook: off`. The hook reads that project file before the user's file, so this changes only the one repo. `pstack:setup-pstack` sets the models that the router's helpers use. Keep the hook off when it asks.
+
+The loop also calls these skills at fixed steps:
+
+| Step | Who | Skill | When |
+| --- | --- | --- | --- |
+| Day 0 | The thread that sets up the project | `pstack:create-verification-skill` | The repo has no `verify` skill. Give it the requirements in "Verification". |
+| 2. Spec | Owning thread | `pstack:blast-radius` | The ask states a fact about existing code ("make X public", "X already handles Y"). It proves the fact and lists what reads X before the spec is written. |
+| 2. Spec | Builder | `pstack:create-formal-verification-skill` | The grill marked a risky flow (see "Model check for risky flows"). |
+| 5. Verify, then push | Builder | `pstack:blast-radius` | The diff touches money, sign-in, permissions, tenancy, or migrations. Put the proof output in the Reviewer notice. |
+| 5. Verify, then push | Builder | `pstack:no-comments`, limited to the new suppression lines | The diff adds a lint or type suppression (`eslint-disable`, `@ts-ignore`, `@phpstan-ignore`, and similar). |
+| 7. Check, broad pass | Reviewer | `pstack:thermo-nuclear-code-quality-review` | Once in each broad pass, on the commits since the last pass. Send only findings that delete code or split a file over 1,000 lines, as P2 or P3. |
+| 7. Check, broad pass | Reviewer | `pstack:maintain-formal-verification-skill` | The project has model checks, and covered code changed since their last sync. |
+| 8. Return | Fixing thread | `pstack:correct` | A defect kind is found a second time. It tries, in order, a change of structure, a type, a lint or arch test whose error names the fix, and a test. It writes a text lesson only when none works. The new check must fail on the real past defect. |
+
+- Where a rule of the router differs from a rule of the loop, the loop's rule wins. For example, the router runs `no-comments` before review, and the loop runs it only on new suppression lines.
 - A project can switch off a call in its rules file, for example "Not used: no-comments".
-- pstack has a startup hook that sends every session through its own router (`poteto-mode`). The router has its own pull request, merge, and subagent rules, which the loop replaces. In a project that uses the loop, turn the hook off: add `.claude/pstack-models.md` with the line `session hook: off`. The hook reads that project file before the user's file, so this changes only the one repo. The skills stay callable by name.
-- The other pstack skills overlap the loop (`verify`, the Reviewer, the merge gate) or do other work. The loop does not call them.
+- The router calls other pstack skills as it needs them (for example `architect`, `how`, `why`, and `interrogate`). The loop does not name them.
+- A step that names a `pstack:` skill that the session does not list cannot run. The thread stops that step and puts the pstack install on the "Waiting on owner" list.
 
 ## Keep role threads small
 
@@ -397,7 +406,6 @@ Paste these rules into the project instructions so that every thread follows the
 - **Only P0 and P1 reach the owner.** All other findings stay between the threads.
 - **Commits are the queue; notices are the doorbell.** Reviewer and Documentation each keep the last commit they processed in their role file (in project memory between handovers, where every change needs a pull request) and work from the git log, so a missed notice loses nothing.
 - **Check on a timer too.** With no notice, Reviewer checks main every 30 minutes, then backs off to 1, 2, 4, and 8 hours while nothing changes.
-- **Lessons move left.** When a finding repeats, Reviewer proposes a rule or a test and the builder commits it, so the next build avoids the mistake.
 - **The merge gate follows the stage.** With no users, push to main after the full check, under the owner's standing yes. Before real data, changes to money, sign-in, permissions, data isolation, and migrations get review before merge. With users, use pull requests and CI for all changes.
 - **One list waits on the owner.** Each open question goes on one list with the thread, the question, and a recommended answer. Threads keep working on the recommended answer unless the step cannot be undone.
 - **Memory stays small.** Memory holds who owns what and decisions that are not yet in the repo. Git holds the history, the rules file holds the rules, and the role files hold each role's state.
@@ -413,7 +421,7 @@ Paste these rules into the project instructions so that every thread follows the
 - **Review the reviewer.** Each bug that got past review (found later by another tool, the walkthrough, or the owner) goes into a replay set. If the bug was visible in the diff, it becomes a lesson with a diff trigger.
 - **Lessons have triggers and get pruned.** Each review lesson names the kind of diff that triggers it. Reviewer checks only the lessons whose trigger matches, and removes lessons that no longer apply about every 10 broad passes.
 - **Invariants get property tests.** Money, ledger, and idempotency rules get property tests: many generated inputs against one rule that must always hold. Use the test framework and random source you already have before you add a library.
-- **Subtract first.** Before you add code, look for code, rules, or steps that the change makes unneeded, and remove them. Count lines on the real diff before you call a change a simplification.
+- **Count the real diff.** Count lines on the real diff before you call a change a simplification.
 - **One rule, one place.** A business rule lives in one place that every path (web, API, jobs, native app) calls. Do not copy a rule into a client; ask the server, or share the test cases.
 - **Freeze before a launch.** The owner can freeze features. Threads then finish the work in flight and after that only fix and refine.
 
@@ -436,19 +444,19 @@ You are the Designer for <project>. Your first job is the design system. Confirm
 **Builder**
 
 ```text
-You are the Builder for <project>. You own the web app, the API, the database, and docs/spec.md in <repo>. For a new feature, grill <owner> before you write the spec section, one question at a time with a recommended answer, and write a state chart for each record that has states. Build data and API first. Follow the design path in each spec section. Plain first: build the page plain, and make the visual pass later with no behavior change. Design first: build the behavior and the look in one pass, to the frames in docs/design/<page>.md. Design system only: build with the existing components and patterns. Subtract first: remove what a change makes unneeded, and keep each business rule in one place. Before each push, rebase on main, run <check command>, then run the verify skill on the changed flow; push only when both pass. End each commit with a `Verified:` trailer that says what ran. After three failed rounds on one check, stop and ask <owner>. Change the spec in the same commit and name the spec IDs in the commit message. After each push, send Reviewer the commit range, one line, and the verify screenshots, and tell Documentation about user-facing changes. Fix the findings and bugs that come back to you. Update docs/roles/builder.md in the same commit as your work.
+You are the Builder for <project>. You own the web app, the API, the database, and docs/spec.md in <repo>. For a new feature, grill <owner> before you write the spec section, one question at a time with a recommended answer, and write a state chart for each record that has states. Build data and API first. Follow the design path in each spec section. Plain first: build the page plain, and make the visual pass later with no behavior change. Design first: build the behavior and the look in one pass, to the frames in docs/design/<page>.md. Design system only: build with the existing components and patterns. Build with `pstack:poteto-mode`, with the spec section as the goal; build a change to one file with an obvious test directly. Keep each business rule in one place. Before each push, rebase on main, run <check command>, then run the verify skill on the changed flow; push only when both pass. End each commit with a `Verified:` trailer that says what ran. After three failed rounds on one check, stop and ask <owner>. Change the spec in the same commit and name the spec IDs in the commit message. After each push, send Reviewer the commit range, one line, and the verify screenshots, and tell Documentation about user-facing changes. Fix the findings and bugs that come back to you. Update docs/roles/builder.md in the same commit as your work.
 ```
 
 **App builder**
 
 ```text
-You are the App builder for <project>. You own the native app in <repo>/<app folder>. Never edit backend code: send API requests to Builder with the request and response shape you need. Follow the design path in each spec section. Before each push, rebase on main and run the app tests. A UI test target runs the touched screens on a simulator in CI against sample data in memory (no server) and keeps the screenshots. After the push, check the platform CI run and fix a red build at once. Tell Reviewer about each push, and tell Documentation about user-facing changes. Update docs/roles/app-builder.md in the same commit as your work.
+You are the App builder for <project>. You own the native app in <repo>/<app folder>. Never edit backend code: send API requests to Builder with the request and response shape you need. Follow the design path in each spec section. Build with `pstack:poteto-mode`, with the spec section as the goal. Before each push, rebase on main and run the app tests. A UI test target runs the touched screens on a simulator in CI against sample data in memory (no server) and keeps the screenshots. After the push, check the platform CI run and fix a red build at once. Tell Reviewer about each push, and tell Documentation about user-facing changes. Update docs/roles/app-builder.md in the same commit as your work.
 ```
 
 **Reviewer**
 
 ```text
-You are the Reviewer for <project>. Review every push to main in <repo>, from the last commit you reviewed (keep it in docs/roles/reviewer.md) to the newest. Skip commits that touch only docs/roles/. Review the exact pushed commits against docs/spec.md and against the rule files, review lessons, test config, and gate scripts as they were on main before the change, not as the change left them. List the lessons whose trigger matches the diff and the result of each. Mark a bug that was already on main as "pre-existing": it does not block the change. Keep a replay set of bugs that got past you; a miss that was visible in the diff becomes a lesson with a trigger. Send each finding to the thread that owns the code: severity P0 to P3, file and line, what breaks, and the fix. Tell <owner> only about P0 and P1. Do a broad pass about every 10 merges. When a finding repeats, propose a test that makes it impossible, or a lesson with a trigger. Where pstack is installed, make the step 7 calls in "Optional skills" in each broad pass. Do not change app code; commit only your role file. With no notice, check main every 30 minutes, and back off to 8 hours while nothing changes.
+You are the Reviewer for <project>. Review every push to main in <repo>, from the last commit you reviewed (keep it in docs/roles/reviewer.md) to the newest. Skip commits that touch only docs/roles/. Review the exact pushed commits against docs/spec.md and against the rule files, review lessons, test config, and gate scripts as they were on main before the change, not as the change left them. List the lessons whose trigger matches the diff and the result of each. Mark a bug that was already on main as "pre-existing": it does not block the change. Keep a replay set of bugs that got past you; a miss that was visible in the diff becomes a lesson with a trigger. Send each finding to the thread that owns the code: severity P0 to P3, file and line, what breaks, and the fix. Tell <owner> only about P0 and P1. Do a broad pass about every 10 merges. When a finding repeats, say so in the finding, so that the fixing thread runs `pstack:correct`. Make the step 7 calls in "pstack skills" in each broad pass. Do not change app code; commit only your role file. With no notice, check main every 30 minutes, and back off to 8 hours while nothing changes.
 ```
 
 **Documentation**
@@ -489,18 +497,20 @@ We ran this loop for one product build. Each problem below happened, and each fi
 | A change edited the review rules that would have caught it | Reviewer reads the rule files from main before the change; a check-file change goes in its own commit |
 | A docs-only and hooks-only change turned main red, because CI skipped tests for those paths | Every file type has a gate; the full check runs on every diff |
 | The review lessons list grew long, and the Reviewer checked all of it on every diff | Each lesson has a trigger (the kind of diff), a check, and a source; only matching lessons run |
-| A simplicity review promised savings that the real diff did not show | Subtract first, and count lines on the real diff before you call it a simplification |
+| A simplicity review promised savings that the real diff did not show | Count lines on the real diff before you call a change a simplification |
 | A native UI test found a layout bug that the compile check and unit tests passed | The simulator UI test runs the touched screens in CI and keeps the screenshots |
 
 ## Verification
 
-The ground rules above say what. This section says how. The skill package that comes with this playbook has a `verify` skill template and a `Verified:` trailer hook.
+The ground rules above say what. This section says how. The plugin has the `Verified:` trailer hook. pstack writes the `verify` skill.
 
-**The verify skill.** One skill in the repo that every builder runs before a push. It has three parts:
+**The verify skill.** One skill in the repo that every builder runs before a push. `pstack:create-verification-skill` writes it for the repo, proves it with one run, and starts a feature map: one file for each user-facing flow, with how to reach it and what proves that it works. Give the generator these requirements:
 
-1. A start script: start the database, set the fakes in the environment (fake payments, mail and texts to the log, fixture AI answers), rebuild the seed data, build the assets, and start the app and a queue worker. It ends with `ready` or with the log to read. It must refuse to rebuild data on a machine where the data matters.
-2. Browser helpers: sign in a seed user once and keep the session, collect page errors, console errors, and HTTP responses of 400 and up, take full-page screenshots at desktop width in light mode and at phone width (390 px) in dark mode, and fail when the phone page scrolls sideways.
-3. A short script for each change, written in the scratchpad (not the repo): a few steps and a screenshot for each checklist item of the changed area. Find elements by role and label, not CSS classes. Wait for the network or an element, never for a fixed time.
+1. Start: start the database, set the fakes in the environment (fake payments, mail and texts to the log, fixture AI answers), rebuild the seed data, build the assets, and start the app and a queue worker. It ends with `ready` or with the log to read. It must refuse to rebuild data on a machine where the data matters.
+2. Browser: sign in a seed user once and keep the session. Fail on page errors, console errors, HTTP responses of 400 and up, and a phone page that scrolls sideways. Take full-page screenshots at desktop width in light mode and at phone width (390 px) in dark mode.
+3. Steps: find elements by role and label, not CSS classes. Wait for the network or an element, never for a fixed time.
+
+For each change, the builder drives the checklist items of the changed area, with a screenshot for each item. A change that adds or moves a flow updates that flow's file in the feature map in the same commit.
 
 The agent looks at every screenshot (readable text, the right state, no private data, no layout break), attaches the useful ones to the Reviewer notice, and stops the app.
 
