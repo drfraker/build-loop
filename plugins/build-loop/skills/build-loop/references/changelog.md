@@ -5,8 +5,32 @@ The newest version is first. Each version lists what changed, and the project st
 A project records its version in one line in its agent rules file:
 
 ```text
-Build loop version: 2.3.1
+Build loop version: 3.0.0
 ```
+
+## 3.0.0 (2026-11-30)
+
+What changed:
+
+- **pstack is required.** The loop needs the pstack plugin (michael-denyer/pstack-claude, 0.9.57 or newer). "Optional skills" in the playbook is now "pstack skills", and the "Without pstack" column is gone.
+- **Builders build with pstack's router.** At step 4, Builder and App builder run `pstack:poteto-mode` with the spec section as the goal. A change to one file with an obvious test is built directly. The project file `.agents/playbooks/build-loop.md` makes the router stop before its own pull request step and go to step 5 of the loop. pstack's startup hook stays off in the repo, and builders call the router by name.
+- **The loop no longer restates what pstack owns.** "Subtract first" is gone: the router applies pstack's own rule. "Lessons move left" is gone: the fixing thread runs `pstack:correct` when a defect kind repeats. The `verify` skill template is gone: `pstack:create-verification-skill` writes the skill for the repo from the requirements in "Verification", with a feature map that stays in the repo.
+
+Project steps, from 2.3.1:
+
+1. **Project playbook.** Copy `templates/pstack-playbook.md` to `.agents/playbooks/build-loop.md`. From the repository root, run pstack's check, `node <pstack plugin folder>/skills/poteto-mode/scripts/check-playbooks.mjs`. Already done when the file is there and the check passes.
+2. **pstack hook.** Add `.claude/pstack-models.md` with the line `session hook: off`, if the repo does not have it (the README has the full file).
+3. **Builders.** In the Builder and App builder role files, add the router to the Job section and remove "Subtract first" (see the starter prompts).
+4. **Reviewer.** In the Reviewer role file, replace "propose a test that makes it impossible, or a lesson with a trigger" with the new sentence, and remove "Where pstack is installed" (see the Reviewer starter prompt).
+5. **Rules file.** Remove a copied "Subtract first" line. Keep "Count lines on the real diff before you call a change a simplification." Keep any "Not used:" line.
+6. **Review lessons.** At the top of the review lessons file, replace the "Before a text lesson" rule with the `pstack:correct` rule in `templates/review-lessons.md`.
+7. **The verify skill.** Keep the `verify` skill the repo has. No step.
+8. **Record the version.** Set `Build loop version: 3.0.0` in the agent rules file.
+
+The owner does these outside the repo:
+
+- Install pstack in each place where a thread of the project runs (the README has the lines). A thread that does not list `pstack:poteto-mode` cannot build.
+- Replace the ground rules in the project instructions with "Ground rules" from the playbook.
 
 ## 2.3.1 (2026-11-27)
 
@@ -117,7 +141,7 @@ What changed:
 
 Project steps, from 1.x:
 
-1. **The verify skill.** Copy `templates/verify-skill/` into the repo's skills folder. Write `scripts/start.sh` and `scripts/stop.sh` for the stack, fill in the `<...>` values, and do one run by hand on a page you know. Already done when the repo has a `verify` skill that runs.
+1. **The verify skill.** Make the repo's `verify` skill with `pstack:create-verification-skill` and the requirements in "Verification" in the playbook. 3.0.0 removed the template. Already done when the repo has a `verify` skill that runs.
 2. **The trailer hook.** Add `hooks/verified-trailer.sh` in observe mode. The plugin registers it for Claude Code; another agent tool needs its own hook. Already done when a commit without a `Verified:` trailer is logged.
 3. **The check command.** Break one test on purpose and run the check command. Fix the command if it exits 0.
 4. **Rules.** Paste "Verify before a push" and "Simplicity" from `templates/agent-rules-snippet.md` into the agent rules file.

@@ -22,5 +22,5 @@ Build loop version: <the newest version in skills/build-loop/references/changelo
 
 ## Simplicity
 
-- Subtract first. Before you add code, look for code, rules, or steps that the change makes unneeded, and remove them in the same change. Count lines on the real diff before you call a change a simplification.
+- Count lines on the real diff before you call a change a simplification.
 - One rule, one place. A business rule lives in one action that every path (web, API, jobs, commands, native app) calls. A client that shows the same result asks the server, or uses the same rule with tests that share the same cases.

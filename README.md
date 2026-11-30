@@ -12,6 +12,8 @@ Each change gets a design path: new work ships plain first, and a visible change
 
 You install the plugin once, and it serves all your projects. Each project then keeps only its own facts in its repo (see "Use in a project"). Pick the install that fits where you work.
 
+Build Loop needs the pstack plugin. Install it in the same place (see "pstack").
+
 | Where you work | Install | Reaches |
 | --- | --- | --- |
 | The Claude desktop app or claude.ai | On your account | Chat, cloud tasks, and Claude Code signed in to the same account |
@@ -112,20 +114,32 @@ The versions and their project steps are in the [changelog](plugins/build-loop/s
 
 | Part | What it does |
 | --- | --- |
-| `skills/build-loop` | The playbook: roles, Day 0 setup, repo starter files, the four design paths, the 8-step loop, the spec grill with state charts and model checks, the optional pstack calls, role files and thread handover, ground rules, starter prompts for each role, how to verify, and lessons learned. Also the changelog, with the project steps for each version. |
+| `skills/build-loop` | The playbook: roles, Day 0 setup, repo starter files, the four design paths, the 8-step loop, the spec grill with state charts and model checks, the pstack calls, role files and thread handover, ground rules, starter prompts for each role, how to verify, and lessons learned. Also the changelog, with the project steps for each version. |
 | `hooks/verified-trailer.sh` | Runs after each `git commit` that the agent makes. If the message has no `Verified:` trailer, it logs the commit to `.claude/logs/verified-trailer.log` in your project and reminds the agent. Observe mode: it never blocks. Needs `jq` and `git`. Add `.claude/logs/` to your `.gitignore`. |
-| `templates/verify-skill/` | A template `verify` skill to copy into each repo. It drives the changed flow with Playwright, saves desktop and phone screenshots, and fails on page errors, console errors, HTTP errors, or a page that scrolls sideways. You write `start.sh` and `stop.sh` for your stack. |
+| `templates/pstack-playbook.md` | A pstack project playbook to copy to `.agents/playbooks/build-loop.md` in each repo. It makes pstack's router stop before its own pull request step and go to step 5 of the loop. |
 | `templates/review-lessons.md` | A starter review lessons file. Each lesson has a trigger, a check, and a source. |
 | `templates/role-file.md` | A role file to copy to `docs/roles/<role>.md` for each role: its job, its current state, and loose notes. A new thread starts from it. |
 | `templates/agent-rules-snippet.md` | Design path, thread, verification, and simplicity rules to paste into `AGENTS.md` or `CLAUDE.md`. |
 
 The templates live in the plugin folder. Copy them from this repository, or after a Claude Code install find them under `~/.claude/plugins/`. The hook runs in Claude Code.
 
-### Optional: pstack
+### pstack
 
-[pstack](https://github.com/michael-denyer/pstack-claude) is a separate skill plugin. The build loop does not need it. Where it is installed, the loop calls a few of its skills at fixed steps: `blast-radius` at Spec and before risky pushes, `no-comments` on new lint suppressions, `thermo-nuclear-code-quality-review` and `maintain-formal-verification-skill` in the Reviewer's broad pass, `correct` when a defect repeats, and the formal verification skills for risky flows. Without it, each step runs as written. "Optional skills" in the playbook has the full table.
+Build Loop needs [pstack](https://github.com/michael-denyer/pstack-claude), a separate skill plugin, version 0.9.57 or newer. pstack owns how the code gets written: the builders build each change with its router, `poteto-mode`. The loop owns the spec, the design path, the verify step, the push, and the merge. The loop also calls a few pstack skills at fixed steps. "pstack skills" in the playbook has the full table.
 
-pstack's startup hook sends each session through its own router, which has its own pull request and merge rules. In a repo that uses the build loop, turn it off with `.claude/pstack-models.md`:
+Install pstack in each place where a thread runs:
+
+- On your Claude account: follow the Build Loop steps above with the marketplace `michael-denyer/pstack-claude` and the **pstack** plugin.
+- In Claude Code: `/plugin marketplace add michael-denyer/pstack-claude`, then `/plugin install pstack@pstack-claude`.
+- In Codex: `codex plugin marketplace add michael-denyer/pstack-claude`, then `codex plugin add pstack@pstack-claude`.
+
+Use this port, not the pstack in `cursor/plugins`. That one had no project playbooks and no `thermo-nuclear-code-quality-review` skill at version 0.15.48.
+
+Each repo that uses the loop has two pstack files. Day 0 setup adds both.
+
+The first is `.agents/playbooks/build-loop.md`, copied from `templates/pstack-playbook.md`. The router's playbooks end with its own pull request step. This file makes the router stop there and go to step 5 of the loop. The router checks the file against its own playbooks before each run, so a pstack update that renames the step shows up as an error, not as a wrong pull request.
+
+The second is `.claude/pstack-models.md`. pstack's startup hook sends every session to the router. Only the builders use the router, and they call it by name, so the repo turns the hook off with this file:
 
 ```markdown
 # pstack model configuration
@@ -135,15 +149,18 @@ This project's sheet. In this repository it replaces the user's pstack-models.md
 session hook: off
 ```
 
+In Codex, this file has no effect. Leave pstack's hook untrusted there, or put the same `session hook: off` line in `~/.codex/pstack-models.md`.
+
 The model checks for risky flows use TLA+ with the TLC model checker by default. TLC needs Java on the machines that run the check. Java is a developer tool only.
 
-### Set up the verify skill in a repo
+### The verify skill in a repo
 
-1. Copy `plugins/build-loop/templates/verify-skill/` to `<repo>/.claude/skills/verify/`.
-2. Write `scripts/start.sh` and `scripts/stop.sh` for your stack. `SKILL.md` lists what they must do.
-3. Fill in the `<...>` values in `SKILL.md`. Set the sign-in selectors at the top of `scripts/verify.cjs`.
-4. Make Playwright and Chromium available where the agent runs, and git-ignore `.verify/`.
-5. Do one run by hand on a page you know, and look at the screenshots.
+Day 0 setup makes the `verify` skill. To make it by hand:
+
+1. Run `/pstack:create-verification-skill` in the repo. Give it the requirements under "The verify skill" in the playbook: seed data and fakes, what counts as a failure, and the two screenshot sizes.
+2. It writes `<repo>/.claude/skills/verify/` for your stack, proves it with one run, and starts a feature map with one file for each user-facing flow.
+3. Make Playwright and Chromium available where the agent runs, and git-ignore the folder where the skill saves screenshots.
+4. Look at the screenshots of that first run.
 
 ## The main ideas
 
@@ -158,8 +175,8 @@ The model checks for risky flows use TLA+ with the TLC model checker by default.
 - **New gates start in observe mode.**
 - **Invariants get property tests.** Use seeded random commands through the real API, with no new library.
 - **Grill the spec.** A new feature starts with one question at a time until the spec has no gaps, and a state chart for each record that has states.
-- **pstack is optional.** Where the pstack plugin is installed, the loop calls a few of its skills at fixed steps. See "Optional skills" in the playbook.
-- **Subtract first, and one rule in one place.**
+- **pstack writes the code.** Builders build each change with pstack's router. The loop owns the spec, the design path, the verify step, the push, and the merge. See "pstack skills" in the playbook.
+- **One rule in one place.**
 - **Synthetic data only** in seeds, tests, screenshots, and logs.
 
 ## Release
