@@ -1,12 +1,12 @@
-<!-- Copy to docs/roles/<role>.md, one file per role (builder.md, reviewer.md, designer.md, ...). Fill in <...>. -->
+<!-- Copy to docs/roles/<role>.md, one file per role (builder.md, reviewer.md, designer.md, ...). Fill in <...>. The role's prompt stays in the build-loop skill (roles/<role>.md); do not copy it here. -->
 
 # <Role>
 
-Current state only, under about 60 lines. Git holds the history. A new thread must be able to continue from this file and the rules file alone.
+The role prompt is `roles/<role>.md` in the `build-loop` skill. Read it first, then this file and the rules file. This file holds only what is specific to this project; where it differs from the prompt, this file wins. Current state only, under about 60 lines. Git holds the history.
 
-## Job
+## Project rules for this role
 
-<the starter prompt for this role, from the playbook, with the project values filled in>
+- <a project value or rule for this role: the repo or folder it owns, the check command, how its changes reach main, the owner, an extra rule>
 
 ## State
 
@@ -17,12 +17,4 @@ Current state only, under about 60 lines. Git holds the history. A new thread mu
 
 ## Notes
 
-What this role has learned that is not yet written down elsewhere. Move each note to its proper file when it firms up:
-
-- an always-on rule: the agent rules file
-- a defect that repeated or got past review: `docs/review-lessons.md`
-- why a feature was built the way it was: "How it was built" in the spec section
-- a choice made without the owner: `docs/decisions.md`
-- a design choice: `docs/design/<page>.md`
-
-- <note>
+- <something learned that is not yet a rule, a lesson, a spec note, or a decision>
