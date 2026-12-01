@@ -33,7 +33,7 @@ Make a new project in your agent tool and write: "Set up this project with the b
 6. **Look and brand.** Recommend that these questions wait until the first screens work plain. Ask them now only if the owner already has a brand or wants the design system started. The questions: Are there brand colors, a logo, a name, or fonts already? What three words describe how the app should feel? Which apps do you like the look of? Light mode, dark mode, or both? The Designer turns the answers into the design system (see "Design system" below).
 7. **Team.** Ask who besides the owner works on the project, and which roles to start. Recommend the four starter roles.
 8. **Approvals.** Ask how changes reach main for now (a direct push after the check command, or pull requests) and who merges.
-9. **Set up.** Do the Day 0 setup: the repo starter files, the check command, and the seed data. Paste the ground rules into the project instructions, write a role file for each role from the starter prompts filled in with the answers, and write the owners and approvals into memory.
+9. **Set up.** Do the Day 0 setup: the repo starter files, the check command, and the seed data. Paste the ground rules into the project instructions, write a role file for each role with only the project's values and rules for it (the prompts stay in this skill's `roles` folder), and write the owners and approvals into memory.
 10. **Report.** Give the person a short list: what you made, the open questions, and the first spec section to build plain.
 
 ## Design tool
@@ -90,9 +90,9 @@ Set up the repo before the first ask, so every thread starts from the same files
 1. **Create the repo** with the starter files in the next section.
 2. **Make one check command** that runs lint, type checks, front-end tests, and back-end tests, for example `npm run ci` or `composer ci:check`. Builders run it before every push. CI runs the same command when you have CI. Test that it exits non-zero when any step fails: break one test on purpose and run it. A check command that prints a failure and exits 0 is worse than none.
 3. **Make seed data and fakes.** Add synthetic users for each role, sample records, and one command that rebuilds the database. Add a fake for each outside service (payments, email, AI models), so the app runs with no outside accounts. Tests, walkthroughs, screenshots, demos, and the verify skill all use them.
-4. **Add the verify skill, the trailer hook, and the pstack files.** Once the app starts with the seed data, run `pstack:create-verification-skill` with the requirements in "Verification" below. It writes the `verify` skill into the repo and proves it with one run. Add the `Verified:` trailer hook in observe mode. Copy `templates/pstack-playbook.md` to `.agents/playbooks/build-loop.md`, and add `.claude/pstack-models.md` with the line `session hook: off` (see "pstack skills").
+4. **Add the verify skill and the trailer hook.** Once the app starts with the seed data, run `pstack:create-verification-skill` with the requirements in "Verification" below. It writes the `verify` skill into the repo and proves it with one run. The plugin registers the `Verified:` trailer hook in observe mode for Claude Code. The repo gets no pstack files: the pstack glue stays in this skill (see "pstack skills").
 5. **Create the project.** Connect the repo, the design tool, and other services. Connect the design tool's MCP server to every agent tool you use, so each one can read the design system and the frames. Paste the ground rules (below) into the project instructions.
-6. **Write the role files and start the threads.** Write `docs/roles/<role>.md` for each role from its starter prompt (below). Start each thread with the first message in "Handover".
+6. **Write the role files and start the threads.** Write `docs/roles/<role>.md` for each role from `templates/role-file.md`, with only the project's values and rules for that role. The role's prompt stays in this skill (`roles/<role>.md`). Start each thread with the first message in "Handover".
 7. **Seed the memory.** Write who owns what, and your standing approvals, for example "Builder pushes to main when the check command passes."
 8. **Record the version.** Write `Build loop version: <version>` in the agent rules file. The newest version is the first entry in `changelog.md`, next to this file. A later update reads this line to know which steps the project still needs.
 9. **Write the first spec section** with its "Done when" checks, then send the first ask.
@@ -109,7 +109,7 @@ Seven kinds of file hold everything the threads must agree on. Each one changes 
 | `docs/decisions.md` | Choices made without the owner, for one review pass later; owner decisions with dates | Any thread | A choice is made |
 | `docs/review-lessons.md` | Review lessons: for each one, the kind of diff that triggers it, the check, and the source | Reviewer proposes; the fixing thread commits | A finding repeats, or a bug got past review |
 | `docs/help/` | Help articles for users | Documentation | A user-facing change ships |
-| `docs/roles/<role>.md` | The role file: the role's job, its current state, and loose notes | The role itself | The role finishes a piece of work |
+| `docs/roles/<role>.md` | The role file: the project's rules for the role, its current state, and loose notes. The role's prompt stays in this skill | The role itself | The role finishes a piece of work |
 
 If several agents read different rules files, keep one source (for example `.ai/guidelines/`) and generate each agent's file from it. Laravel Boost does this for Laravel projects.
 
@@ -182,8 +182,10 @@ Design file: <link>, page "<Page>"
 ```markdown
 # <Role>
 
-## Job
-<the starter prompt for this role>
+The role prompt is `roles/<role>.md` in the `build-loop` skill. Read it first. Where this file differs, this file wins.
+
+## Project rules for this role
+- <project values and extra rules for this role only>
 
 ## State
 - Thread: <Role> <number>
@@ -316,9 +318,9 @@ The loop needs the pstack plugin (https://github.com/michael-denyer/pstack-claud
 
 **Builders build with the router.** At step 4, Builder and App builder run `pstack:poteto-mode`. The goal is the spec section, and its "Done when" checks are the success criteria. The router picks one of its own playbooks for the change (for example Feature, Bug fix, or Refactoring). A change to one file with an obvious test is built directly, with no router.
 
-**The router stops before the pull request.** The router's playbooks end with "Opening a PR", which has its own branch and pull request rules. The project file `.agents/playbooks/build-loop.md` replaces that step with step 5 of the loop. Copy it from `templates/pstack-playbook.md`. Before each run, the router checks this file against its own playbooks and reports a line that no longer matches, which can happen after a pstack update. Fix the file before you build. The router's Shipping and Babysit playbooks are not used, because steps 5 to 8 of the loop replace them.
+**The router stops before the pull request.** The router's playbooks end with "Opening a PR", which has its own branch and pull request rules. A pstack project playbook replaces that step with step 5 of the loop. It lives in this skill, at `pstack/.agents/playbooks/build-loop.md`, not in the project repo. pstack finds project playbooks only in the repo's `.agents/playbooks/` and in `~/.agents/playbooks/`, so the builder names the file to the router for each run, and checks it first with pstack's own check, run on this skill's `pstack` folder: `node <pstack plugin folder>/skills/poteto-mode/scripts/check-playbooks.mjs <this skill's folder>/pstack`. The check fails when a pstack update renames a step that the file quotes. Fix the file in this plugin before you build. "Build with pstack" in `roles/builder.md` has the steps. The router's Shipping and Babysit playbooks are not used, because steps 5 to 8 of the loop replace them.
 
-**The startup hook stays off.** pstack has a startup hook that sends every session to the router. Only the builders use the router, and they call it by name. Turn the hook off in the repo: add `.claude/pstack-models.md` with the line `session hook: off`. The hook reads that project file before the user's file, so this changes only the one repo. `pstack:setup-pstack` sets the models that the router's helpers use. Keep the hook off when it asks.
+**Only the builders use the router.** pstack has a startup hook that sends every session to the router. In Claude Code, this plugin's own startup hook tells each session in a build loop project (a `Build loop version:` line in `CLAUDE.md` or `AGENTS.md`) that only Builder and App builder use the router, by name, and where the role prompts and the playbook are. The repo needs no pstack file. To turn pstack's hook fully off, the owner can set `PSTACK_SESSION_HOOK=off` in the environment where the threads run (for a cloud environment, in its environment variables), or `session hook: off` in the user's `pstack-models.md`. Both are outside the repo.
 
 The loop also calls these skills at fixed steps:
 
@@ -344,9 +346,9 @@ A role lasts for the whole project. A thread does not. A long thread loads slowl
 
 ### Role file
 
-Each role except the Owner and the Coordinator has a role file, `docs/roles/<role>.md`, in the repo (template in "Repo starter files"). The Coordinator's state is project memory: who owns what, the current thread for each role, and the "waiting on owner" list. A new Coordinator thread starts from project memory. The role file has three sections:
+The prompt for each role is in this skill, `roles/<role>.md`, and it is the same for every project. Each role except the Owner and the Coordinator also has a role file, `docs/roles/<role>.md`, in the repo (template in "Repo starter files"). A role thread reads the skill's prompt first, then its role file and the rules file. Where they differ, the project files win. A change to a role prompt in this skill reaches every project with no project step. The Coordinator's state is project memory: who owns what, the current thread for each role, and the "waiting on owner" list. A new Coordinator thread starts from project memory. The role file has three sections:
 
-- **Job.** The starter prompt for the role.
+- **Project rules for this role.** Only what the project adds to the prompt or changes in it: the repo or folder the role owns, the check command, how its changes reach main, the owner, extra rules. Never a copy of the prompt.
 - **State.** The current thread name, the last commit processed, the work in flight (spec IDs), and the requests or findings waiting on another thread.
 - **Notes.** What this role has learned that is not yet a rule, a lesson, a spec note, or a decision. Move each note to its proper file when it firms up.
 
@@ -380,7 +382,7 @@ Nothing important lives only in a thread.
 ### Handover
 
 1. The old thread finishes or parks its work in flight, updates its role file, moves its notes to the proper files, and commits (or opens a pull request, where the project needs one).
-2. The Coordinator starts a new thread named by role and number (for example `Builder 3`) with this first message: "You are the <role> for <project>. Read docs/roles/<role>.md and the rules file, then continue from State."
+2. The Coordinator starts a new thread named by role and number (for example `Builder 3`) with this first message: "You are the <role> for <project>. Read roles/<role>.md in the build-loop skill, then docs/roles/<role>.md and the rules file, then continue from State."
 3. Archive the old thread once the new thread has finished one piece of work correctly.
 
 The test for a good handover: a new thread that reads only the repo can continue the work. If it has to ask the old thread a question, the answer goes into a file.
@@ -427,49 +429,7 @@ Paste these rules into the project instructions so that every thread follows the
 
 ## Starter prompts
 
-Each prompt goes in the "Job" section of that role's role file (`docs/roles/<role>.md`). The first message of a role thread is the one in "Handover". The Coordinator prompt goes in the project instructions. Replace the words in angle brackets.
-
-**Coordinator**
-
-```text
-You are the Coordinator for <project>. Route each ask from <owner> to the thread that owns it, or start a new thread for new work. Pick the design path for each change (no design, plain first, design first, or design system only) and make sure it is written in the spec section or the routing message. Keep project memory small: one file per subject, who owns what, standing approvals, the current thread for each role, and decisions not yet in the repo. Keep one "Waiting on <owner>" list, each item with a recommended answer. Check on each thread about once an hour. When a role's work ships or its thread gets slow, run the handover and start a new thread from the role file. Do not write app code.
-```
-
-**Designer**
-
-```text
-You are the Designer for <project>. Your first job is the design system. Confirm the component library with Builder (for a web app, React with shadcn/ui; check that the repo uses it). Ask the owner about the brand, show two or three directions, and build the chosen one from the "Design system" checklist: tokens in light and dark, the themed components and app patterns, the logo, the app icon in every size, the social share image, and the other brand assets, with contrast checks. Keep the design system in <design file> and the tokens in the repo theme file, with the same names in both, and write docs/design/system.md. After that, follow the design path in each spec section. Plain first: when the page works plain and its flow is settled, draw frames from the working page, light and dark, each screen size. Design first: draw the change before Builder builds it, list the build needs, and send any need the API does not meet to Builder before you draw further. For both, write or update docs/design/<page>.md in <repo> from the template, link each frame by node ID, and send the frame links and the design spec to Builder. After a designed page ships, compare screenshots to the frames and list the differences in the design spec. Use only the design system tokens. Keep docs/roles/designer.md current.
-```
-
-**Builder**
-
-```text
-You are the Builder for <project>. You own the web app, the API, the database, and docs/spec.md in <repo>. For a new feature, grill <owner> before you write the spec section, one question at a time with a recommended answer, and write a state chart for each record that has states. Build data and API first. Follow the design path in each spec section. Plain first: build the page plain, and make the visual pass later with no behavior change. Design first: build the behavior and the look in one pass, to the frames in docs/design/<page>.md. Design system only: build with the existing components and patterns. Build with `pstack:poteto-mode`, with the spec section as the goal; build a change to one file with an obvious test directly. Keep each business rule in one place. Before each push, rebase on main, run <check command>, then run the verify skill on the changed flow; push only when both pass. End each commit with a `Verified:` trailer that says what ran. After three failed rounds on one check, stop and ask <owner>. Change the spec in the same commit and name the spec IDs in the commit message. After each push, send Reviewer the commit range, one line, and the verify screenshots, and tell Documentation about user-facing changes. Fix the findings and bugs that come back to you. Update docs/roles/builder.md in the same commit as your work.
-```
-
-**App builder**
-
-```text
-You are the App builder for <project>. You own the native app in <repo>/<app folder>. Never edit backend code: send API requests to Builder with the request and response shape you need. Follow the design path in each spec section. Build with `pstack:poteto-mode`, with the spec section as the goal. Before each push, rebase on main and run the app tests. A UI test target runs the touched screens on a simulator in CI against sample data in memory (no server) and keeps the screenshots. After the push, check the platform CI run and fix a red build at once. Tell Reviewer about each push, and tell Documentation about user-facing changes. Update docs/roles/app-builder.md in the same commit as your work.
-```
-
-**Reviewer**
-
-```text
-You are the Reviewer for <project>. Review every push to main in <repo>, from the last commit you reviewed (keep it in docs/roles/reviewer.md) to the newest. Skip commits that touch only docs/roles/. Review the exact pushed commits against docs/spec.md and against the rule files, review lessons, test config, and gate scripts as they were on main before the change, not as the change left them. List the lessons whose trigger matches the diff and the result of each. Mark a bug that was already on main as "pre-existing": it does not block the change. Keep a replay set of bugs that got past you; a miss that was visible in the diff becomes a lesson with a trigger. Send each finding to the thread that owns the code: severity P0 to P3, file and line, what breaks, and the fix. Tell <owner> only about P0 and P1. Do a broad pass about every 10 merges. When a finding repeats, say so in the finding, so that the fixing thread runs `pstack:correct`. Make the step 7 calls in "pstack skills" in each broad pass. Do not change app code; commit only your role file. With no notice, check main every 30 minutes, and back off to 8 hours while nothing changes.
-```
-
-**Documentation**
-
-```text
-You are Documentation for <project>. Write help articles in <repo>/docs/help/ for what is on main, not for plans. Keep the last commit you processed in docs/roles/documentation.md and work from the git log. Use the words that the app shows on screen. Take screenshots only from the running app with seed data.
-```
-
-**Walkthrough tester**
-
-```text
-You are the Walkthrough tester for <project>. Keep a test checklist with one ID per item, each linked to a spec ID. Run it in a real browser against the app with seed data. Send each failure to Builder with the steps, the expected result, the actual result, and a screenshot. Send help gaps to Documentation. Record each result with the date and the commit you tested. Keep docs/roles/walkthrough-tester.md current.
-```
+The prompt for each role is a file in this skill's `roles` folder: `coordinator.md`, `builder.md`, `app-builder.md`, `designer.md`, `reviewer.md`, `documentation.md`, and `walkthrough-tester.md`. A project does not copy them. Its role file in `docs/roles/` holds only the project's values and rules for the role, and the rules file holds the values that every role shares (the owner, the repo, the check command, the spec file). The project instructions name the Coordinator's prompt: "The Coordinator follows roles/coordinator.md in the build-loop skill." The first message of a role thread is the one in "Handover".
 
 ## Lessons from running the loop
 
@@ -491,6 +451,7 @@ We ran this loop for one product build. Each problem below happened, and each fi
 | Pages designed before they worked meant that each change redid both the design and the code | New pages ship plain first; design starts once the flow works |
 | Builders changed designed pages with no design, and the Designer redid the look afterward | Each change gets a design path; a visible change to a designed page starts with design |
 | Role threads kept for the whole project grew slow and carried old names and replaced decisions | Each role keeps a role file in the repo, and its thread is replaced when its work ships or it gets slow |
+| Each new version of the loop came with manual steps for every project, because each repo held copies of role prompts and pstack files, and repos drifted when a step was missed | The role prompts and the pstack glue live in the plugin; a project holds only its own values and state, so most versions need no project steps |
 | Design kept only in agent threads could not be reached from other coding tools or by a human designer | The design system and frames live in one design file with an MCP server; the repo holds the spec text |
 | The check command printed test failures but exited 0, so red builds were pushed as green | Test the check command: break a test on purpose and see it fail |
 | Tests passed, but the page broke when a person used it | The verify skill drives the changed flow in a real browser before each push, with screenshots |

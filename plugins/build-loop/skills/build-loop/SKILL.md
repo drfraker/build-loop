@@ -5,7 +5,7 @@ description: Set up and run a software project where one owner works with severa
 
 # Build Loop
 
-The full playbook is in `references/playbook.md`. Read it before you set up a project or answer a question about the loop.
+The full playbook is in `references/playbook.md`. Read it before you set up a project or answer a question about the loop. The prompt for each role is in `roles/<role>.md`, next to this file.
 
 ## When the owner asks to set up a project
 
@@ -13,18 +13,18 @@ Follow the section "Start a project from this playbook" in `references/playbook.
 
 1. Check that this session lists the `pstack:poteto-mode` skill. Without it, stop and give the owner the pstack install lines from the README. Then ask the owner for the product spec (or a short description) and the stack. Do not start before you have it.
 2. Ask which screens the first version needs and what each one does, and write the screen list into the spec. For web apps, recommend React with shadcn/ui unless the owner chooses another stack. Recommend that the "Look and brand" questions (name, colors, feel, logo state) wait until the first screens work plain; ask them now only if the owner already has a brand or wants the design system started.
-3. Do Day 0: repo, one check command (tested to fail when a test fails), seed data and one rebuild command, fakes for every outside service, the `verify` skill (written by `pstack:create-verification-skill`), the `Verified:` trailer hook, the two pstack files (`.agents/playbooks/build-loop.md` and `.claude/pstack-models.md`), the spec with "Done when" IDs, the rules file, the review lessons file, `docs/design/`, a role file in `docs/roles/` for each role, and the line `Build loop version: <newest version in references/changelog.md>` in the rules file.
-4. Write the project instructions (roles, owners, the 8-step loop, the four design paths, ground rules) and give the owner the first message for each role thread.
+3. Do Day 0: repo, one check command (tested to fail when a test fails), seed data and one rebuild command, fakes for every outside service, the `verify` skill (written by `pstack:create-verification-skill`), the spec with "Done when" IDs, the rules file, the review lessons file, `docs/design/`, a role file in `docs/roles/` for each role from `templates/role-file.md` (only the project's values and rules for the role, never a copy of its prompt), and the line `Build loop version: <newest version in references/changelog.md>` in the rules file.
+4. Write the project instructions (roles, owners, ground rules, and "The Coordinator follows roles/coordinator.md in the build-loop skill") and give the owner the first message for each role thread (see "Handover" in the playbook). The repo gets no pstack files: the pstack glue stays in this skill.
 5. Tell the owner what is done and what still needs their answer, in one list.
 
 ## When the owner asks to update a project
 
-A project copies rules, role prompts, and templates out of this playbook, so a new version of the playbook does not reach it by itself. `references/changelog.md` lists, for each version, the project steps that bring a project up to date.
+The role prompts, the loop, and the pstack glue stay in this plugin, so most new versions reach a project with no change to its repo. A project holds only its own values and state: the rules file, the role files, the review lessons, and the `verify` skill. `references/changelog.md` marks each version "No project steps" or "Project steps", and lists the steps.
 
 1. Look for an open pull request or branch that already updates the build loop (its title or the `Build loop version:` line names a version). If one exists, continue on it instead of starting a second one. The base branch does not show it until it merges.
 2. Find the project's version: the line `Build loop version:` in the agent rules file or the source it is generated from. With no line, work it out: role files in `docs/roles/` mean 2.1.0; a `verify` skill and a `Verified:` trailer rule mean 2.0.0; neither means 1.x.
-3. Read `references/changelog.md`. Take every version newer than the project's, oldest first, and do its project steps. Skip a step that is already done.
-4. Fit each step to the project: its rules file source (some projects generate `AGENTS.md` and `CLAUDE.md` from another folder), its role names, its base branch, and its check command. Keep the project's own decisions; change only what the step names. Do not copy the playbook's rules into the project: the rules file points to this skill and holds only what differs in the project.
+3. Read `references/changelog.md`. Take every version newer than the project's, oldest first, and do its project steps. Skip a step that is already done, or that a newer version replaces (the newer version says so). When every newer version says "No project steps", only set the version line.
+4. Fit each step to the project: its rules file source (some projects generate `AGENTS.md` and `CLAUDE.md` from another folder), its role names, its base branch, and its check command. Keep the project's own decisions; change only what the step names. Do not copy the playbook's rules or a role prompt into the project: the rules file and the role files point to this skill and hold only what differs in the project.
 5. Put the update on its own branch and pull request, or in its own commit where the project pushes to main. It changes check files, so Reviewer reads it before any change that depends on it.
 6. Leave out a step that you cannot test, for example the verify skill's start script when you cannot run the app. Name it on the version line: `Build loop version: 2.1.0 (not applied: 2.0.0 step 1)`.
 7. Report in one list: what changed, what you left out and why, and what the owner must do outside the repo, with the exact text to paste.
@@ -55,17 +55,17 @@ Plain first builds the page plain, then designs it once it works. Design first h
 The loop needs the pstack plugin. Full rules: "pstack skills" in the playbook.
 
 - Builder and App builder build with pstack's router, `pstack:poteto-mode`, at step 4. The goal is the spec section. A change to one file with an obvious test is built directly.
-- The project file `.agents/playbooks/build-loop.md` makes the router stop before its pull request step and go to step 5 of the loop.
-- The repo turns pstack's startup hook off with `.claude/pstack-models.md`. Builders call the router by name.
+- The pstack project playbook `pstack/.agents/playbooks/build-loop.md`, in this skill, makes the router stop before its pull request step and go to step 5 of the loop. The builder checks it with pstack's `check-playbooks.mjs` on this skill's `pstack` folder and names it to the router ("Build with pstack" in `roles/builder.md`). The project repo holds no pstack files.
+- Only the builders use the router, and they call it by name. In Claude Code, this plugin's startup hook says so to each session of a build loop project, so pstack's own startup note does not route other roles.
 - The loop calls a few other pstack skills at fixed steps: `create-verification-skill` at Day 0, `blast-radius`, `no-comments` on new suppression lines, `thermo-nuclear-code-quality-review`, the formal verification skills, and `correct` when a defect kind repeats.
 
 ## Role threads (summary)
 
 A role lasts for the project; a thread does not. Full rules: "Keep role threads small" in the playbook.
 
-- Each role keeps a role file, `docs/roles/<role>.md`: its job, its current state, and loose notes, under about 60 lines.
+- Each role's prompt is `roles/<role>.md` in this skill. Each role also keeps a role file in the project, `docs/roles/<role>.md`: the project's rules for the role, its current state, and loose notes, under about 60 lines. A thread reads the prompt first, then the role file; where they differ, the role file wins.
 - Start a new thread when the role's work ships (a spec section for Builder, a broad pass for Reviewer, a page's design for Designer), or when the thread is slow, compacted, or repeating settled mistakes.
-- Handover: the old thread updates its role file and commits. Where every change needs a pull request, a role file changes only at a handover. The new thread starts with "Read docs/roles/<role>.md and the rules file, then continue from State."
+- Handover: the old thread updates its role file and commits. Where every change needs a pull request, a role file changes only at a handover. The new thread starts with "Read roles/<role>.md in the build-loop skill, then docs/roles/<role>.md and the rules file, then continue from State."
 - Threads carry commit ranges, file paths, and frame links, not pasted diffs, logs, or files.
 
 ## Ground rules (summary)

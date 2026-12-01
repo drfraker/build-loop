@@ -82,7 +82,7 @@ Copy `plugins/build-loop/skills/build-loop/` into your agent's skills folder, or
 
 ## Use in a project
 
-The plugin holds the shared playbook. A project's repo holds only what is specific to that project: its rules file, its role files in `docs/roles/`, and a `Build loop version:` line. There is nothing to install per project.
+The plugin holds the process: the playbook, the prompt for each role, and the pstack glue. A project's repo holds only what is specific to that project: its rules file with a `Build loop version:` line, and its role files in `docs/roles/` with the project's rules, state, and notes for each role. There is nothing to install per project, and no pstack file goes into the repo.
 
 - **A new project.** Say: **"Set up this project with the build loop."** The agent asks about the product, stack, tools, brand, and approvals, and then does the Day 0 setup with you.
 - **A project on an older version.** Say: **"Update this project to the latest build loop."** See "Update".
@@ -99,7 +99,7 @@ An update has two parts: the plugin, and each project that uses it.
 - In Codex: run `codex plugin marketplace upgrade build-loop`, then restart the app. With a linked skill folder, run `git -C ~/code/build-loop pull`.
 - A copied skill folder: copy `plugins/build-loop/skills/build-loop/` again.
 
-**2. Update each project.** A project copies rules, role prompts, and templates out of the playbook, so the new plugin does not change it. In the project, say: **"Update this project to the latest build loop."** The agent reads the `Build loop version:` line in the project's rules file, does the project steps for each newer version, opens one pull request, and lists what you must paste into your project instructions.
+**2. Update each project, when the version has project steps.** Each version in the changelog is marked "No project steps" or "Project steps". Most versions change only the plugin (the playbook, the role prompts, the pstack glue), and they reach every project as soon as the plugin updates. When a version has project steps, say in the project: **"Update this project to the latest build loop."** The agent reads the `Build loop version:` line in the project's rules file, does the project steps for each newer version, opens one pull request, and lists what you must paste into your project instructions.
 
 The versions and their project steps are in the [changelog](plugins/build-loop/skills/build-loop/references/changelog.md).
 
@@ -114,14 +114,16 @@ The versions and their project steps are in the [changelog](plugins/build-loop/s
 
 | Part | What it does |
 | --- | --- |
-| `skills/build-loop` | The playbook: roles, Day 0 setup, repo starter files, the four design paths, the 8-step loop, the spec grill with state charts and model checks, the pstack calls, role files and thread handover, ground rules, starter prompts for each role, how to verify, and lessons learned. Also the changelog, with the project steps for each version. |
+| `skills/build-loop` | The playbook: roles, Day 0 setup, repo starter files, the four design paths, the 8-step loop, the spec grill with state charts and model checks, the pstack calls, role files and thread handover, ground rules, how to verify, and lessons learned. Also the changelog, with the project steps for each version. |
+| `skills/build-loop/roles/` | The prompt for each role (Coordinator, Builder, App builder, Designer, Reviewer, Documentation, Walkthrough tester). A role thread reads it first, then the project's role file. |
+| `skills/build-loop/pstack/.agents/playbooks/build-loop.md` | The pstack project playbook. It makes pstack's router stop before its own pull request step and go to step 5 of the loop. It stays in the plugin; the builder names it to the router. |
+| `hooks/session-start.sh` | At the start of a Claude Code session in a build loop project (a `Build loop version:` line in `CLAUDE.md` or `AGENTS.md`), tells the session where the role prompts and the pstack playbook are, and that only the builders use pstack's router. |
 | `hooks/verified-trailer.sh` | Runs after each `git commit` that the agent makes. If the message has no `Verified:` trailer, it logs the commit to `.claude/logs/verified-trailer.log` in your project and reminds the agent. Observe mode: it never blocks. Needs `jq` and `git`. Add `.claude/logs/` to your `.gitignore`. |
-| `templates/pstack-playbook.md` | A pstack project playbook to copy to `.agents/playbooks/build-loop.md` in each repo. It makes pstack's router stop before its own pull request step and go to step 5 of the loop. |
 | `templates/review-lessons.md` | A starter review lessons file. Each lesson has a trigger, a check, and a source. |
-| `templates/role-file.md` | A role file to copy to `docs/roles/<role>.md` for each role: its job, its current state, and loose notes. A new thread starts from it. |
+| `templates/role-file.md` | A role file to copy to `docs/roles/<role>.md` for each role: the project's rules for the role, its current state, and loose notes. It never holds a copy of the role prompt. |
 | `templates/agent-rules-snippet.md` | Design path, thread, verification, and simplicity rules to paste into `AGENTS.md` or `CLAUDE.md`. |
 
-The templates live in the plugin folder. Copy them from this repository, or after a Claude Code install find them under `~/.claude/plugins/`. The hook runs in Claude Code.
+The templates live in the plugin folder. Copy them from this repository, or after a Claude Code install find them under `~/.claude/plugins/`. The hooks run in Claude Code.
 
 ### pstack
 
@@ -135,21 +137,10 @@ Install pstack in each place where a thread runs:
 
 Use this port, not the pstack in `cursor/plugins`. That one had no project playbooks and no `thermo-nuclear-code-quality-review` skill at version 0.15.48.
 
-Each repo that uses the loop has two pstack files. Day 0 setup adds both.
+A repo that uses the loop needs no pstack files. The glue is in this plugin:
 
-The first is `.agents/playbooks/build-loop.md`, copied from `templates/pstack-playbook.md`. The router's playbooks end with its own pull request step. This file makes the router stop there and go to step 5 of the loop. The router checks the file against its own playbooks before each run, so a pstack update that renames the step shows up as an error, not as a wrong pull request.
-
-The second is `.claude/pstack-models.md`. pstack's startup hook sends every session to the router. Only the builders use the router, and they call it by name, so the repo turns the hook off with this file:
-
-```markdown
-# pstack model configuration
-
-This project's sheet. In this repository it replaces the user's pstack-models.md; ignore that sheet's lines.
-
-session hook: off
-```
-
-In Codex, this file has no effect. Leave pstack's hook untrusted there, or put the same `session hook: off` line in `~/.codex/pstack-models.md`.
+- **The pstack playbook.** The router's playbooks end with its own pull request step. `skills/build-loop/pstack/.agents/playbooks/build-loop.md` makes the router stop there and go to step 5 of the loop. pstack reads project playbooks only from the repo and from `~/.agents/playbooks/`, so the builder checks this file with pstack's own check, `node <pstack plugin folder>/skills/poteto-mode/scripts/check-playbooks.mjs <build-loop skill folder>/pstack`, and names it to the router for each run. A pstack update that renames the step shows up as an error from the check, not as a wrong pull request.
+- **pstack's startup hook.** pstack's hook tells every session to use its router. Only the builders use it, and they call it by name. This plugin's own startup hook tells each session of a build loop project so. To turn pstack's hook fully off, set `PSTACK_SESSION_HOOK=off` in the environment where the threads run (in a cloud environment, its environment variables), or put `session hook: off` in your user `pstack-models.md` (`~/.claude/` or `~/.codex/`). In Codex, this plugin has no startup hook, so use one of these.
 
 The model checks for risky flows use TLA+ with the TLC model checker by default. TLC needs Java on the machines that run the check. Java is a developer tool only.
 
@@ -181,7 +172,7 @@ Day 0 setup makes the `verify` skill. To make it by hand:
 
 ## Release
 
-For each release, set the same version in three places: `plugins/build-loop/.claude-plugin/plugin.json`, `plugins/build-loop/.codex-plugin/plugin.json`, and a new first entry in the [changelog](plugins/build-loop/skills/build-loop/references/changelog.md) with its project steps. Claude Code picks up a new copy only when the version changes.
+For each release, set the same version in three places: `plugins/build-loop/.claude-plugin/plugin.json`, `plugins/build-loop/.codex-plugin/plugin.json`, and a new first entry in the [changelog](plugins/build-loop/skills/build-loop/references/changelog.md), marked "No project steps" or "Project steps". Keep the process in the plugin, so that most releases need no project steps. Claude Code picks up a new copy only when the version changes.
 
 ## License
 

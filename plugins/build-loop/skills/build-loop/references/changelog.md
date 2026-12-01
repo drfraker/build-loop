@@ -2,13 +2,41 @@
 
 The newest version is first. Each version lists what changed, and the project steps that bring a project from the version before it up to date. "Update a project" in `SKILL.md` says how to use this file.
 
+Each version is marked **No project steps** or **Project steps**. A version with no project steps reaches every project as soon as the plugin updates; a project only sets its version line. Since 4.0.0 the role prompts and the pstack glue live in the plugin, so a change to them needs no project steps. A version has project steps only when it adds something that only the repo can hold, such as a new check.
+
 A project records its version in one line in its agent rules file:
 
 ```text
-Build loop version: 3.0.0
+Build loop version: 4.0.0
 ```
 
+## 4.0.0 (2026-11-30)
+
+**Project steps.**
+
+What changed:
+
+- **Role prompts live in the plugin.** Each role's prompt is a file in the skill, `roles/<role>.md`. A role thread reads it first, then the project's `docs/roles/<role>.md` and the rules file. Where they differ, the project files win. A project no longer copies a prompt, so a change to a prompt reaches every project with no project step.
+- **Role files hold only the project's part.** The "Job" section of `templates/role-file.md` is now "Project rules for this role": the project's values and extra rules for the role. State and Notes stay.
+- **The pstack glue lives in the plugin.** The pstack project playbook moved from `templates/pstack-playbook.md` to `skills/build-loop/pstack/.agents/playbooks/build-loop.md`. pstack reads project playbooks only from the repo and the home folder, so the builder checks this file with pstack's `check-playbooks.mjs` on the skill's `pstack` folder and names it to the router for each run ("Build with pstack" in `roles/builder.md`). A new startup hook in the plugin tells each session of a build loop project that only the builders use pstack's router. Projects no longer need `.agents/playbooks/build-loop.md` or `.claude/pstack-models.md`.
+- **Each version says if it has project steps.** See the top of this file.
+
+Project steps, from 3.0.0 (from 2.3.1: also do 3.0.0 steps 5 and 8, and skip its steps 1 to 4 and 6, which this version replaces):
+
+1. **Role files.** In each `docs/roles/<role>.md`, replace the "Job" section with "Project rules for this role" and the pointer line of `templates/role-file.md`. Keep only the lines that give a project value or a project rule for the role. Remove text copied from the role prompt or the playbook, including the note routing list. Keep State and Notes as they are, with each role's last commit processed. Already done when no role file has a "Job" section.
+2. **pstack files.** Remove `.agents/playbooks/build-loop.md`. Remove `.claude/pstack-models.md` if it holds only `session hook: off` and its comments; keep it if it sets models for the project, and remove only the `session hook: off` line.
+3. **Rules file.** Remove a copied role prompt or a copied pstack rule, if any. Keep project values.
+4. **Record the version.** Set `Build loop version: 4.0.0` in the agent rules file.
+
+The owner does these outside the repo:
+
+- In the project instructions, replace a copied Coordinator prompt with "The Coordinator follows roles/coordinator.md in the build-loop skill."
+- Start each new role thread with the new first message in "Handover".
+- Optional: to turn pstack's startup hook fully off, set `PSTACK_SESSION_HOOK=off` in the environment where the threads run. The plugin's startup hook already tells each session that only the builders use the router.
+
 ## 3.0.0 (2026-11-30)
+
+**Project steps.**
 
 What changed:
 
@@ -34,6 +62,8 @@ The owner does these outside the repo:
 
 ## 2.3.1 (2026-11-27)
 
+**Project steps.**
+
 What changed:
 
 - **No copies of the spec grill or pstack rules in projects.** The 2.3.0 rules snippet had a spec grill line and a pstack line. The skill owns both rules, so a project's rules file holds only its own values, such as which flows get a model check, or a pstack call it does not use.
@@ -44,6 +74,8 @@ Project steps, from 2.3.0:
 2. **Record the version.** Set `Build loop version: 2.3.1` in the agent rules file.
 
 ## 2.3.0 (2026-11-27)
+
+**Project steps.**
 
 What changed:
 
@@ -61,6 +93,8 @@ Project steps, from 2.2.2:
 
 ## 2.2.2 (2026-11-25)
 
+**No project steps.**
+
 What changed:
 
 - **No second update.** "Update a project" in `SKILL.md` now starts by looking for an open pull request or branch that already updates the build loop, and continues on it. Before, an agent read only the base branch, did not see an update waiting for review, and opened a second one.
@@ -68,6 +102,8 @@ What changed:
 Project steps, from 2.2.1: none. A project may set `Build loop version: 2.2.2`.
 
 ## 2.2.1 (2026-11-25)
+
+**Project steps.**
 
 What changed:
 
@@ -80,6 +116,8 @@ Project steps, from 2.2.0:
 
 ## 2.2.0 (2026-11-25)
 
+**No project steps.**
+
 What changed:
 
 - **Codex.** The repo is also a Codex plugin marketplace (`.agents/plugins/marketplace.json`), and the plugin has a Codex manifest (`.codex-plugin/plugin.json`). The playbook skill is the same file for both tools. The README has the install steps.
@@ -87,6 +125,8 @@ What changed:
 Project steps, from 2.1.1: none. A project may set `Build loop version: 2.2.0` in its agent rules file.
 
 ## 2.1.1 (2026-11-25)
+
+**Project steps.**
 
 What changed:
 
@@ -100,6 +140,8 @@ Project steps, from 2.1.0:
 3. **Record the version.** Set `Build loop version: 2.1.1` in the agent rules file.
 
 ## 2.1.0 (2026-11-25)
+
+**Project steps.**
 
 What changed:
 
@@ -126,6 +168,8 @@ The owner does these outside the repo:
 - Tell each running thread to read the new rules and to write its State in its role file.
 
 ## 2.0.0
+
+**Project steps.**
 
 What changed:
 
