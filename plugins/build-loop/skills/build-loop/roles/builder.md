@@ -18,6 +18,10 @@ The router's playbooks end with "Opening a PR". The loop replaces that step with
 2. Tell the router to apply that file as a project playbook for this run, with the same rules as a file in the repo's `.agents/playbooks/`.
 3. When the router reaches "Opening a PR", stop and go to step 5 of the loop. The project's merge gate decides between a push to main and a pull request.
 
+## A piece of a plan
+
+When you build one piece of a Planner's plan (`docs/plans/<slice>.md`), the piece is your goal: change only the files it owns and tick only its "Done when" IDs. If you need a file it does not own, stop and ask the Planner before you touch it. Send your commit range or pull request to the Planner as well as Reviewer, and tell the Planner when it merges. Rebase on main right before the check, since other pieces merge while you build.
+
 ## Role file
 
 Keep `docs/roles/builder.md` current: State (the thread, the last commit processed, the work in flight, what waits on another thread) and Notes. Move a note to its proper file when it firms up (see "Where each kind of knowledge goes" in the playbook). Do not copy this prompt into the role file; the role file holds only what is specific to the project.

@@ -73,13 +73,14 @@ Start with four roles: Owner, Coordinator, Builder, and Reviewer. Add the others
 | Owner (you) | Goals, scope, decisions, approvals | Project chat | Coordinator: asks and answers | Coordinator; Reviewer for P0 and P1 only |
 | Coordinator | Routing, the design path for each change, project memory, new threads, the "waiting on owner" list | Project chat, memory | The thread that owns each ask | Every thread |
 | Designer | The design system, the frames, and the design spec text | Design tool, `docs/design/` | Builders: frame links and the design spec | Builders: build needs and built differences |
+| Planner | The plan for a slice built by parallel builders, and checking main as their pieces merge | Repo: `docs/plans/` | Coordinator: the plan and the ready pieces; builders: scope answers | Builders of its pieces |
 | Builder | Web app, API, database, `docs/spec.md` | Repo, main branch | Reviewer after each push; Documentation for user-facing changes | App builder (API requests), Designer, Reviewer, Walkthrough tester |
 | App builder | The native app (phone or tablet), in its own folder | Repo, platform CI | Builder: API requests; Reviewer and Documentation after each push | Reviewer |
 | Reviewer | Review of every push; a broad pass about every 10 merges | Repo; writes only its role file | Owning thread: findings; Owner: P0 and P1 only | Builder, App builder |
 | Documentation | Help articles for what is on main | `docs/help/` in the repo | The repo: article changes | Builder, App builder, Walkthrough tester |
 | Walkthrough tester | A test checklist run in a real browser | The running app with seed data | Builder: bugs; Documentation: help gaps | Builder, when a build is ready |
 
-Add the Designer when pages need a designed look, and the App builder when you ship a native app. Add Documentation when users need help articles, and a Walkthrough tester when you can no longer click through the whole app yourself.
+Add the Planner when a slice is big enough to split across several builders at once (see "Plan a slice for parallel builders"). Add the Designer when pages need a designed look, and the App builder when you ship a native app. Add Documentation when users need help articles, and a Walkthrough tester when you can no longer click through the whole app yourself.
 
 Name each thread by its role and a number (`Builder 1`, `Builder 2`). The role lasts for the project. The thread is replaced often, and the new thread starts from the role file (see "Keep role threads small").
 
@@ -286,6 +287,17 @@ A change goes around the loop in eight steps. Small fixes skip step 2. No change
 7. **Check.** Reviewer reviews the exact pushed commits against the spec, and against the rule files as they were on main before the change (so a change cannot loosen its own checks). The Designer compares screenshots to the frames, the Walkthrough tester runs the checklist items for the touched spec IDs, and Documentation updates the articles. In each broad pass, Reviewer also makes the step 7 calls in "pstack skills".
 8. **Return.** Findings go to the owning thread with file, line, and fix. Only P0 and P1 go to the owner. The fix goes around the same loop. When a defect kind repeats, the fixing thread runs `pstack:correct` (step 8 in "pstack skills").
 
+## Plan a slice for parallel builders
+
+One builder builds a small change. When a slice has several "Done when" IDs that do not all touch the same code, the Coordinator starts a Planner thread for it, and several builders build it at once. The prompt is `roles/planner.md`.
+
+1. **Plan.** The Planner, on the strongest model the project uses at high effort, splits the slice into pieces and writes them to `docs/plans/<slice>.md`, which reaches main before any builder starts. Each piece names the files it owns, its "Done when" IDs, its checks, what it waits on, and its design path. Two pieces never own the same file.
+2. **Shared ground goes one at a time.** A piece that changes a migration or schema, a shared screen, the route file, or the dependency manifest waits on every earlier piece that touches the same thing. Put a slice's migrations in one early piece where possible.
+3. **Fan out.** The Planner sends the Coordinator the plan and the ready pieces. The Coordinator starts one builder thread per ready piece and holds the rest until the pieces they wait on merge.
+4. **Build.** Each builder takes its piece around the loop from step 4, under the project's usual merge gate, and changes only the files its piece owns. A builder that needs another file asks the Planner, who changes the plan first.
+5. **Integrate.** The Planner checks each piece against the plan, and after each cluster of merges, and before it frees a waiting piece, it runs the full check command on main. Pieces that each passed alone can break each other once both merge. When main fails, the Planner holds new pieces until it passes.
+6. **Close.** After the last piece, the Planner runs the check command and the `verify` skill on the slice's checklist on main, marks the plan done, and tells the Coordinator. Reviewer reviews each push as usual.
+
 ## Grill the spec for a new feature
 
 A spec written in one pass leaves gaps that show up later as bugs and rework. For each new feature, the owning thread interviews the owner before it writes the spec section. Small fixes and changes to an existing feature skip the grill, as they skip step 2.
@@ -375,6 +387,7 @@ Nothing important lives only in a thread.
 ### When to start a new thread
 
 - **Builder and App builder:** when a spec section ships. One thread per feature or milestone.
+- **Planner:** when its slice closes. One thread per slice.
 - **Reviewer:** at each broad pass (about every 10 merges). A review needs only the rule files from main, the spec sections touched, and the commit range, so the Reviewer loses nothing by starting fresh, and a fresh Reviewer is not anchored on what it approved before.
 - **Designer:** when a page's design ships. The design system lives in the design file and `docs/design/system.md`, not in the thread.
 - **Any role:** when the thread is slow to load, when the tool has summarized or compacted its earlier messages, or when the thread repeats a mistake that an earlier message already settled.
@@ -397,7 +410,7 @@ The test for a good handover: a new thread that reads only the repo can continue
 
 Paste these rules into the project instructions so that every thread follows them.
 
-- **One owner per area.** Two threads never edit the same code. Other threads send requests to the owner of that area.
+- **One owner per area.** Two threads never edit the same code. Other threads send requests to the owner of that area. Parallel builders on one slice each own the files their piece names in the Planner's plan.
 - **The spec changes with the code.** Use the same commit, and name the spec IDs in the commit message. When a build differs from the design, the builder lists the difference and the Designer accepts it or asks for a fix.
 - **Function first for new work.** A new feature or page ships plain and low-fidelity (stock components, the main navigation, the actions, and the raw API data) until its API, data model, and flow are defined and stable. Only then does anyone design it. A visual pass changes no behavior.
 - **Design first for designed pages.** Once a page has a design spec, a change to what the user sees on it starts with design, unless its flow is not settled (plain first) or existing components cover it (design system only). Each change gets one design path: no design, plain first, design first, or design system only.
@@ -429,7 +442,7 @@ Paste these rules into the project instructions so that every thread follows the
 
 ## Starter prompts
 
-The prompt for each role is a file in this skill's `roles` folder: `coordinator.md`, `builder.md`, `app-builder.md`, `designer.md`, `reviewer.md`, `documentation.md`, and `walkthrough-tester.md`. A project does not copy them. Its role file in `docs/roles/` holds only the project's values and rules for the role, and the rules file holds the values that every role shares (the owner, the repo, the check command, the spec file). The project instructions name the Coordinator's prompt: "The Coordinator follows roles/coordinator.md in the build-loop skill." The first message of a role thread is the one in "Handover".
+The prompt for each role is a file in this skill's `roles` folder: `coordinator.md`, `planner.md`, `builder.md`, `app-builder.md`, `designer.md`, `reviewer.md`, `documentation.md`, and `walkthrough-tester.md`. A project does not copy them. Its role file in `docs/roles/` holds only the project's values and rules for the role, and the rules file holds the values that every role shares (the owner, the repo, the check command, the spec file). The project instructions name the Coordinator's prompt: "The Coordinator follows roles/coordinator.md in the build-loop skill." The first message of a role thread is the one in "Handover".
 
 ## Lessons from running the loop
 
