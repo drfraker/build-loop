@@ -10,6 +10,17 @@ A project records its version in one line in its agent rules file:
 Build loop version: 4.0.0
 ```
 
+## 4.1.0 (2026-12-16)
+
+**No project steps.**
+
+What changed:
+
+- **Planner role and parallel builders.** A new prompt, `roles/planner.md`, and a new playbook section, "Plan a slice for parallel builders". The Coordinator starts a Planner thread for a slice big enough to split. The Planner runs on the strongest model the project uses at high effort and writes `docs/plans/<slice>.md`: pieces that each name the files they own, their "Done when" IDs, their checks, and what they wait on. Pieces that change a migration or schema, a shared screen, the route file, or the dependency manifest go one at a time. The Coordinator starts one builder thread per ready piece and holds the rest. The Planner stays on as integrator: it checks each piece against the plan and runs the full check command on main after each cluster of merges. The merge gate does not change.
+- **Coordinator and Builder prompts.** The Coordinator's prompt says when to start a Planner and how to start and hold builders for a plan. The Builder's prompt says how to build one piece of a plan.
+
+A project adds `docs/roles/planner.md` from `templates/role-file.md` the first time it starts a Planner, like any other new role.
+
 ## 4.0.0 (2026-11-30)
 
 **Project steps.**

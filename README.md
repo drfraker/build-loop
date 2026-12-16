@@ -1,12 +1,12 @@
 # Build Loop
 
-A plugin for Claude and Codex for running a software project with one human owner and a few AI agent threads (Builder, Reviewer, Designer, Docs, Walkthrough tester). Every change goes around the same loop:
+A plugin for Claude and Codex for running a software project with one human owner and a few AI agent threads (Builder, Planner, Reviewer, Designer, Docs, Walkthrough tester). Every change goes around the same loop:
 
 Ask → Spec → Design path → Build and design → **Verify, then push** → Notify → Check → Return
 
 Each change runs end to end in a real browser before the push. Each commit says how it was verified. The reviewer checks against the rules as they were before the change.
 
-Each change gets a design path: new work ships plain first, and a visible change to a page that already has a design starts with design. Each role keeps its state in a role file in the repo, so its thread can be replaced when it gets long or slow.
+Each change gets a design path: new work ships plain first, and a visible change to a page that already has a design starts with design. Each role keeps its state in a role file in the repo, so its thread can be replaced when it gets long or slow. A big slice can be split by a Planner thread into pieces that several builders build at once, with the Planner checking main as the pieces merge.
 
 ## Install
 
@@ -115,7 +115,7 @@ The versions and their project steps are in the [changelog](plugins/build-loop/s
 | Part | What it does |
 | --- | --- |
 | `skills/build-loop` | The playbook: roles, Day 0 setup, repo starter files, the four design paths, the 8-step loop, the spec grill with state charts and model checks, the pstack calls, role files and thread handover, ground rules, how to verify, and lessons learned. Also the changelog, with the project steps for each version. |
-| `skills/build-loop/roles/` | The prompt for each role (Coordinator, Builder, App builder, Designer, Reviewer, Documentation, Walkthrough tester). A role thread reads it first, then the project's role file. |
+| `skills/build-loop/roles/` | The prompt for each role (Coordinator, Planner, Builder, App builder, Designer, Reviewer, Documentation, Walkthrough tester). A role thread reads it first, then the project's role file. |
 | `skills/build-loop/pstack/.agents/playbooks/build-loop.md` | The pstack project playbook. It makes pstack's router stop before its own pull request step and go to step 5 of the loop. It stays in the plugin; the builder names it to the router. |
 | `hooks/session-start.sh` | At the start of a Claude Code session in a build loop project (a `Build loop version:` line in `CLAUDE.md` or `AGENTS.md`), tells the session where the role prompts and the pstack playbook are, and that only the builders use pstack's router. |
 | `hooks/verified-trailer.sh` | Runs after each `git commit` that the agent makes. If the message has no `Verified:` trailer, it logs the commit to `.claude/logs/verified-trailer.log` in your project and reminds the agent. Observe mode: it never blocks. Needs `jq` and `git`. Add `.claude/logs/` to your `.gitignore`. |

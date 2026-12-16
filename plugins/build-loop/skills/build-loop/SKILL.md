@@ -1,6 +1,6 @@
 ---
 name: build-loop
-description: Set up and run a software project where one owner works with several AI agent threads (builder, designer, reviewer, docs) in one repeatable loop, with each change verified in the running app before push. Use when starting a new project, when asked to set up a project with the build loop, when asked to update a project to the latest build loop, when asked how a change should move from ask to merge, when deciding whether a change needs design before build or build before design, or when a role thread (builder, reviewer, designer) has grown long, slow, or cluttered and needs a handover to a fresh thread.
+description: Set up and run a software project where one owner works with several AI agent threads (planner, builder, designer, reviewer, docs) in one repeatable loop, with each change verified in the running app before push. Use when starting a new project, when asked to set up a project with the build loop, when asked to update a project to the latest build loop, when asked how a change should move from ask to merge, when deciding whether a change needs design before build or build before design, when a slice should be split across parallel builders, or when a role thread (builder, reviewer, designer) has grown long, slow, or cluttered and needs a handover to a fresh thread.
 ---
 
 # Build Loop
@@ -58,6 +58,15 @@ The loop needs the pstack plugin. Full rules: "pstack skills" in the playbook.
 - The pstack project playbook `pstack/.agents/playbooks/build-loop.md`, in this skill, makes the router stop before its pull request step and go to step 5 of the loop. The builder checks it with pstack's `check-playbooks.mjs` on this skill's `pstack` folder and names it to the router ("Build with pstack" in `roles/builder.md`). The project repo holds no pstack files.
 - Only the builders use the router, and they call it by name. In Claude Code, this plugin's startup hook says so to each session of a build loop project, so pstack's own startup note does not route other roles.
 - The loop calls a few other pstack skills at fixed steps: `create-verification-skill` at Day 0, `blast-radius`, `no-comments` on new suppression lines, `thermo-nuclear-code-quality-review`, the formal verification skills, and `correct` when a defect kind repeats.
+
+## Parallel builders (summary)
+
+A slice with several "Done when" IDs that touch different code can be built by several builders at once. Full rules: "Plan a slice for parallel builders" in the playbook; the prompt is `roles/planner.md`.
+
+- The Coordinator starts a Planner thread on the strongest model the project uses (for example Fable 5.2 or Opus) at high effort. It writes `docs/plans/<slice>.md`: pieces that each name the files they own, their "Done when" IDs, their checks, and what they wait on.
+- Pieces that change a migration or schema, a shared screen, the route file, or the dependency manifest go one at a time.
+- The Planner sends the ready pieces to the Coordinator, which starts one builder thread per piece and holds the ones that wait.
+- The Planner stays on as integrator: it checks each piece against the plan and runs the full check command on main after each cluster of merges, since pieces that each pass alone can break each other. The project's merge gate does not change.
 
 ## Role threads (summary)
 
