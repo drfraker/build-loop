@@ -1,0 +1,15 @@
+<!-- Paste into CLAUDE.md or AGENTS.md. Fill in <...>. Keep each "Name:" label as it is: scripts read them. -->
+
+## Build loop
+
+The `build-loop` skill has the process. Without the plugin, read https://github.com/drfraker/build-loop/blob/main/plugins/build-loop/skills/build-loop/SKILL.md. This block has only what is specific to this project.
+
+- Build loop version: <first entry in the skill's references/changelog.md>
+- App docs: on
+- Check command: `<command>`
+- Base branch: `<main>`
+- Worktree setup: `<command that gives a worktree its own dependencies, database, and port>`
+- Review lessons: `docs/review-lessons.md`
+- Merges: <the owner>
+- Production: <what it is>. Deploys and changes to production data need the owner's approval each time.
+- <a rule that only this project has>

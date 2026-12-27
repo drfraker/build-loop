@@ -1,7 +1,7 @@
 {
     "name": "build-loop",
-    "version": "4.1.0",
-    "description": "Run a project with one owner and several AI agent threads in one loop: spec, pick the design path, build with pstack's router, verify in a real browser, review, return. The plugin holds the role prompts and the pstack glue; projects keep only their own values and state in role files. Needs the pstack plugin. Includes the playbook skill, a startup note for build loop projects, and an observe-mode Verified: commit trailer hook.",
+    "version": "5.0.0",
+    "description": "Take a software change from ask to pull request in one session: a short spec on a GitHub issue, parallel builders when the work splits cleanly, one full check, a run in a real browser, and one fresh review. Plans and proof live on GitHub; docs on how the app works stay in the repo.",
     "license": "MIT",
-    "keywords": ["workflow", "agents", "verification", "code-review", "playbook"]
+    "keywords": ["workflow", "agents", "verification", "code-review", "parallel"]
 }

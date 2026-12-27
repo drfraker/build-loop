@@ -40,12 +40,12 @@ Done when every answer from the owner is covered by a check or listed as out of 
 
 ## 4. Prove
 
-Commit, then do these on the finished branch, at the same time where possible:
+Commit and merge in the latest base branch. Then do these on the finished branch, at the same time where possible:
 
 1. **Check.** Run the full check command once.
 2. **Verify.** For a change that a user can see, run the project's `verify` skill: drive the changed flow in a real browser and look at every screenshot.
 3. **Review.** Start one subagent with `prompts/reviewer.md`, the base branch, the commit, and the issue number. Give it no summary of your reasoning.
-4. **App docs.** Run `scripts/app-docs.sh <base>`. It exits at once when the project has app docs off. For each page marked `CHECK`, update the page in this branch, or give the reason it is still right in the PR. `references/app-docs.md` has the page format.
+4. **App docs.** From the project, run this skill's `scripts/app-docs.sh <base>`. It exits at once when the project has app docs off. For each page marked `CHECK`, update the page in this branch, or give the reason it is still right in the PR. `references/app-docs.md` has the page format.
 
 Fix the real findings in one batch. Then rerun only what the fix touched, and send the same reviewer only the new commits. Run the full check again last if code changed.
 

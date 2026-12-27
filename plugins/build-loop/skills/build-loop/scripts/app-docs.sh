@@ -10,7 +10,7 @@ root=$(git rev-parse --show-toplevel 2>/dev/null) || { echo "not in a git reposi
 cd "$root" || exit 2
 fork=$(git merge-base "$base" HEAD 2>/dev/null) || { echo "no common commit with '$base' (fetch it first)" >&2; exit 2; }
 
-switch=$(cat AGENTS.md CLAUDE.md 2>/dev/null | grep -m1 -E '^[-* ]*App docs:') || switch=""
+switch=$(grep -hE '^[-* ]*App docs:' AGENTS.md CLAUDE.md 2>/dev/null | sed -n 1p)
 case "$switch" in
   *"App docs: on"*) ;;
   *) echo "App docs: off"; exit 0 ;;

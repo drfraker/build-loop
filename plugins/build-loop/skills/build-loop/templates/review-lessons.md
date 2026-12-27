@@ -1,12 +1,10 @@
 # Review lessons
 
-Each lesson is a defect that got past a review at least once. It has a trigger (the kind of diff that needs the check), a check, and its source.
+Each lesson is a defect that got past a review. It has a trigger (the kind of diff that needs the check), a check, and a source.
 
-- Before a push, the builder finds the lessons whose trigger matches the diff and does those checks. Reviewer does the same and lists the triggered lessons and the result of each in the review note. A lesson whose trigger does not match the diff is not checked.
-- Reviewer reads this file, the test config, and the gate scripts from main before the change, not from the change.
-- A finding for a bug that was on main before the change is "pre-existing". It does not block the change and goes to the owner as its own item.
-- When a bug that was visible in the diff gets past review, the fix commit adds a lesson here with a trigger. Reviewer removes lessons that no longer apply about every 10 broad passes.
-- When a defect repeats, the fixing thread runs `pstack:correct`. It tries a change of structure, a type, a lint, and a test first. A text lesson goes here only when none of those works. Each lesson ends with `Enforced by:`, the test that fails on the defect, or `none`. A lesson whose test makes the defect impossible leaves this list. A lesson with no `Enforced by:` counts as `none`.
+- The lead checks the lessons whose trigger matches the diff before the review. The reviewer reads this file from the base branch and does the same.
+- When a bug that was visible in a diff gets past review, or a defect repeats, the fix tries to make it impossible: a change of structure, a type, a lint, or a test. A lesson goes here only when none of those works.
+- `Enforced by:` names the test or lint that fails on the defect. No such line means none. Delete a lesson once something enforces it, or once it no longer applies.
 
 ## Examples (replace with your own)
 
