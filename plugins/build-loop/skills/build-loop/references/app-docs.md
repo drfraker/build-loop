@@ -40,7 +40,7 @@ Write what the code does not show: the flow across files, the reasons, the traps
 
 ## Keep it current
 
-`scripts/app-docs.sh <base>` compares the branch with its base and prints:
+`scripts/app-docs.sh origin/<base>` compares the branch with its fetched base and prints:
 
 | Line | Do |
 | --- | --- |

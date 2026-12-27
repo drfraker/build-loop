@@ -114,7 +114,7 @@ gh api 'repos/{owner}/{repo}/pulls/<n>/artifacts' --jq '.[] | [.number, .name] |
 gh api 'repos/{owner}/{repo}/pulls/<n>/artifacts/<number>' --jq .artifact.body
 ```
 
-`commit_oid` ties the report to the commit that you tested (`commit_oid` is optional if omitted or rejected by a proxy). Name the artifact in the PR body.
+`commit_oid` ties the report to the commit that you tested. Name the artifact in the PR body.
 
 **Screenshots:** one HTML page with `-f type=embedded_html`, and each image as a `data:` URI (JPEG, resized). A page of 400 KB was accepted. A cloud session refused one of 4 MB, so split a large set over more artifacts.
 

@@ -18,7 +18,7 @@ Done when the check command has failed on purpose and then passed, the verify sk
 
 ## The verify skill
 
-It lives in the repo, at `.agents/skills/verify/SKILL.md` with its scripts beside it (existing Claude-only projects may keep `.claude/skills/verify/`). `pstack:create-verification-skill` can write it. It must:
+It lives in the repo, at `.agents/skills/verify/SKILL.md` with its scripts beside it. Because Claude Code scans `.claude/skills/` for project skills, link it there when using Claude Code (`mkdir -p .claude/skills && ln -s ../../.agents/skills/verify .claude/skills/verify`). Existing Claude-only projects may keep `.claude/skills/verify/` directly. `pstack:create-verification-skill` can write it. It must:
 
 - **Start** the database, the fakes, fresh seed data, built assets, the app, and a queue worker if the app has one. End with `ready`, or the log to read. Refuse to rebuild a database that is not local or for tests.
 - **Drive** a real browser. Sign in a seed user once and keep the session. Find elements by role and label. Wait for an element or the network, never for a fixed time.

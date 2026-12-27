@@ -17,7 +17,7 @@ for f in CLAUDE.md AGENTS.md; do
   [ -n "$switch" ] && break
 done
 clean=$(printf '%s\n' "$switch" | tr -d '*`')
-if ! printf '%s\n' "$clean" | grep -iqE 'App docs:[[:space:]]*on([[:space:]]|$|\()'; then
+if ! printf '%s\n' "$clean" | grep -iqE 'App docs:[[:space:]]*on([^[:alnum:]_-]|$)'; then
   echo "App docs: off"
   exit 0
 fi

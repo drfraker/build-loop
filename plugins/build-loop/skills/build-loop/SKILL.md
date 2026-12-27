@@ -48,10 +48,10 @@ Done when every owner answer is a check or out of scope.
 
 Commit and merge in the latest `origin/<base>`. Then:
 
-1. **App docs.** Run `scripts/app-docs.sh <base>` (no-op when off). Update each `CHECK` page (or justify in the PR) and affected `docs/help/` articles. Commit.
-2. **Check, then Walkthrough.** Run the full check command once. Then, for user-visible changes, start a fresh subagent with `prompts/walkthrough.md` (no builder reasoning) to drive the app and save screenshots. **Do not run Check and Walkthrough concurrently in the same checkout** unless databases, ports, and build dirs are isolated.
+1. **App docs.** Run `scripts/app-docs.sh origin/<base>` (no-op when off). Update each `CHECK` page (or justify in the PR) and affected `docs/help/` articles. Commit.
+2. **Check, then Walkthrough.** Run the full check command once. Then, for user-visible changes: in non-risky **Small**, the lead runs the `verify` skill itself; otherwise start a fresh subagent with `prompts/walkthrough.md` (no builder reasoning) to drive the app and save screenshots. **Do not run Check and Walkthrough concurrently in the same checkout** unless databases, ports, and build dirs are isolated.
 3. **Visual check.** On `Design first` or `Design system only`, start a fresh subagent with `prompts/designer.md` (Visual check mode) with the walkthrough screenshots and design spec.
-4. **Review.** Start a fresh read-only subagent with `prompts/reviewer.md`, `origin/<base>`, the commit, and the issue number (no builder reasoning). May run in parallel with step 2.
+4. **Review.** In **Normal**, **Parallel**, or risky **Small**, start a fresh read-only subagent with `prompts/reviewer.md`, `origin/<base>`, the commit, and the issue number (no builder reasoning); may run in parallel with step 2. (Non-risky **Small**: the lead reviews its own diff.)
 
 Fix real findings in one batch, rerun only what changed, and send each specialist only its relevant delta. After any new commit, docs included, run the full check once more.
 
