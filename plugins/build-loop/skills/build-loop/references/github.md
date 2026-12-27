@@ -18,6 +18,7 @@ On a public repo, anyone can read these records and comment on them. Post no sec
 **Goal:** <who can do what, and why>
 **Out of scope:** <what this change leaves alone>
 **Lane:** Normal | Parallel
+**Design path:** No design | Plain first | Design system only | Design first
 
 ## Done when
 - [ ] D1 <a result that a test or a browser run can prove>
@@ -84,11 +85,11 @@ Closes #<feature issue>
 ## Proof
 - [x] D1 <the test or browser step that proves it>
 - Check: `<command>` passed on <commit>
-- Verify: <flows run>, screenshots in artifact `<name>`
+- Walkthrough: <flows run>, screenshots in artifact `<name>`
 - Not tested: <what, and why>
 
 ## Review
-<Each finding and its fix, or "No findings". Who reviewed: a fresh reviewer, or the lead.>
+<Each finding and its fix, or "No findings". Who reviewed: a fresh reviewer, or the lead. Visual check result, when applicable.>
 
 ## App docs
 <Pages updated. For each other page marked CHECK, why it is still right.>
@@ -113,7 +114,7 @@ gh api 'repos/{owner}/{repo}/pulls/<n>/artifacts' --jq '.[] | [.number, .name] |
 gh api 'repos/{owner}/{repo}/pulls/<n>/artifacts/<number>' --jq .artifact.body
 ```
 
-`commit_oid` ties the report to the commit that you tested. Name the artifact in the PR body.
+`commit_oid` ties the report to the commit that you tested (`commit_oid` is optional if omitted or rejected by a proxy). Name the artifact in the PR body.
 
 **Screenshots:** one HTML page with `-f type=embedded_html`, and each image as a `data:` URI (JPEG, resized). A page of 400 KB was accepted. A cloud session refused one of 4 MB, so split a large set over more artifacts.
 

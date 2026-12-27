@@ -1,71 +1,75 @@
 ---
 name: build-loop
-description: Take a software change from ask to pull request in one session, with parallel builders when the work splits cleanly. Use when building a feature or fix in a project whose rules file has a "Build loop version:" line, when asked to use the build loop, to split work across parallel builders, or to set up or update a project for the build loop.
+description: Harness-agnostic policy and verification loop taking a software change from ask to pull request, deferring design, walkthrough, and review to fresh subagents and letting the harness handle parallel or long-running orchestration. Use when building a feature or fix in a project with a "Build loop version:" line, splitting work across parallel builders, or setting up or updating a project.
 ---
 
 # Build loop
 
-One session, the **lead**, owns a change from ask to pull request. It starts short-lived subagents only where they save time. GitHub holds the plan and the proof; the repo holds the code, its checks, and the app docs.
+A thin, harness-agnostic policy and verification layer (Antigravity, Claude Code, Codex, or any agent with skills and subagents). One **lead** owns a change from ask to pull request, defers design, walkthrough, and review to fresh subagents, and lets the harness handle parallel orchestration, workspace isolation, and milestone handovers. GitHub holds plans and proof; the repo holds code, checks, and app docs.
 
-To set up a project, or when its `Build loop version:` is below 5, read `references/setup.md` first.
+To set up a project, or when `Build loop version:` is below 5, read `references/setup.md` first.
 
-The project's rules file (`CLAUDE.md` or `AGENTS.md`) gives the check command, base branch, and other values. Where it differs from this skill, the rules file wins. Below version 5, only its project values and project rules win: ignore its old loop steps (roles, `docs/spec.md`, `Verified:` lines).
+The project's rules file (`CLAUDE.md` or `AGENTS.md`) gives the check command, base branch, and other values, and wins over this skill. Below version 5, only project values and project rules win; ignore old loop steps (roles, `docs/spec.md`, `Verified:` lines).
 
 ## 1. Pick a lane
 
-Take the first that fits. Move to another lane when the work turns out different.
+Take the first that fits; switch lanes if the work changes.
 
 | Lane | When | How |
 | --- | --- | --- |
-| **Small** | The result is clear from the ask and the change stays in one area | No issue. Build, prove, open the PR. The lead reviews its own diff, unless it is risky. |
-| **Normal** | A new behavior, or a choice the owner must make | Spec on an issue. The lead builds. One fresh reviewer. |
-| **Parallel** | A Normal change with two or more pieces that share no files, each big enough to outweigh a builder's start-up (about 30 minutes of work or more) | Read `references/parallel.md`. |
+| **Small** | Clear from the ask, stays in one area | No issue. Build, prove, open the PR. The lead reviews its own diff, unless risky. |
+| **Normal** | New behavior, or a choice the owner must make | Spec on an issue. The lead builds. Fresh walkthrough and reviewer. |
+| **Parallel** | Normal change with 2+ pieces sharing no files (~30 min+ each) | Read `references/parallel.md`. |
 
-**Risky** means money, sign-in, permissions, tenant isolation, private data, migrations, or deletes. A risky change always gets a fresh reviewer. With no issue, give the reviewer the owner's ask as text.
+**Risky** means money, sign-in, permissions, tenant isolation, private data, migrations, or deletes; it always gets a fresh reviewer (pass the ask if there is no issue). For multi-milestone or long-running autonomous builds, use the harness's long-horizon orchestrator (e.g., Antigravity `/teamwork`, `/goal`, or a workflow runner) and run this loop per PR or milestone.
 
 ## 2. Spec (Normal and Parallel)
 
-Search open issues and PRs for overlap, then read the code the change touches. Ask the owner only what the code cannot answer: one message, each question with a recommended answer. Continue on the recommendation unless the step cannot be undone.
+Search open issues and PRs for overlap, then read the code. Ask the owner only what the code cannot answer: one message, each question with a recommended answer. Continue on the recommendation unless irreversible.
 
-Write the issue: goal, out of scope, and **Done when** checks (`D1`, `D2`, ...) that a test or a browser run can prove. `references/github.md` has the template and commands. For a record with states, or a flow where order or retries matter, also read `references/spec.md`.
+Write the issue (`references/github.md`): goal, out of scope, **Design path**, and **Done when** checks (`D1`, `D2`, ...) provable by test or browser. For stateful records or risky ordering/retries, also read `references/spec.md`.
 
-Done when every answer from the owner is covered by a check or listed as out of scope.
+Pick **Design path** (first match):
+- No visible UI change → **No design**
+- Unsettled flow/API, or no `docs/design/<page>.md` → **Plain first** (ship plain; design once settled)
+- Has `docs/design/<page>.md`, existing components cover it → **Design system only**
+- Has `docs/design/<page>.md`, needs new layout/parts → **Design first** (run `prompts/designer.md` in Design pass mode; owner approves frame/prototype before build)
+
+Done when every owner answer is a check or out of scope.
 
 ## 3. Build
 
 - Data and API first, then the screen. Each Done-when check gets a test.
-- A screen with no design ships plain, from existing components. A screen with a design spec (`docs/design/`) follows it, and the PR updates the spec. For a new layout on such a screen, the owner approves a frame or prototype first.
+- Plain-first screens use existing components. Designed screens follow `docs/design/<page>.md` and update it in the PR.
 - One rule, one place: every path (web, API, jobs) calls the same business rule.
 - While building, run only the tests for the code you touch.
 
 ## 4. Prove
 
-Commit and merge in the latest base branch. Then:
+Commit and merge in the latest `origin/<base>`. Then:
 
-1. **App docs.** From the project, run this skill's `scripts/app-docs.sh <base>`. It exits at once when the project has app docs off. For each page marked `CHECK`, update the page in this branch, or give the reason it is still right in the PR. `references/app-docs.md` has the page format. Update help articles that the change makes wrong, if the project has them. Commit.
-2. **Check.** Run the full check command once. Steps 2 to 4 can run at the same time.
-3. **Verify.** For a change that a user can see, run the project's `verify` skill: drive the changed flow in a real browser and look at every screenshot.
-4. **Review.** Start one subagent with `prompts/reviewer.md`, the base branch, the commit, and the issue number. Give it no summary of your reasoning.
+1. **App docs.** Run `scripts/app-docs.sh <base>` (no-op when off). Update each `CHECK` page (or justify in the PR) and affected `docs/help/` articles. Commit.
+2. **Check, then Walkthrough.** Run the full check command once. Then, for user-visible changes, start a fresh subagent with `prompts/walkthrough.md` (no builder reasoning) to drive the app and save screenshots. **Do not run Check and Walkthrough concurrently in the same checkout** unless databases, ports, and build dirs are isolated.
+3. **Visual check.** On `Design first` or `Design system only`, start a fresh subagent with `prompts/designer.md` (Visual check mode) with the walkthrough screenshots and design spec.
+4. **Review.** Start a fresh read-only subagent with `prompts/reviewer.md`, `origin/<base>`, the commit, and the issue number (no builder reasoning). May run in parallel with step 2.
 
-Fix the real findings in one batch. Then rerun only what the fix touched, and send the same reviewer only the new commits. After any new commit, docs included, run the full check once more at the end.
+Fix real findings in one batch, rerun only what changed, and send each specialist only its relevant delta. After any new commit, docs included, run the full check once more.
 
 Done when the check passes on the last commit, each Done-when check has proof, and no P0 or P1 is open.
 
 ## 5. Ship
 
-Open one PR that closes the issue, with the proof in the body (`references/github.md`). The owner merges, unless the rules file says otherwise.
-
-File each follow-up idea as an issue with the `idea` label. Record each decision on the issue that it belongs to.
+Open one PR closing the issue, with proof in the body (`references/github.md`). The owner merges unless the rules file says otherwise. File follow-up ideas with label `idea`; record decisions on the issue they belong to.
 
 ## Rules that always hold
 
-- **Three rounds, then a person.** After three failed fixes on the same check, stop. Tell the owner what failed, what you tried, and the likely cause.
-- **A failing test has a cause.** Find it. A rerun, sleep, or longer timeout is not a fix. Only the owner approves a deleted or skipped test.
-- **A change cannot loosen its own checks.** Reviewers read review lessons, test config, and gate scripts from the base branch. A change to one of those is reviewed first, as its own item.
-- **The owner approves** each production deploy and each change to production data.
+- **Three rounds, then a person.** After three failed fixes on the same check, stop and ask the owner.
+- **A failing test has a cause.** No reruns, sleeps, or longer timeouts. Only the owner approves a deleted or skipped test.
+- **A change cannot loosen its own checks.** Reviewers read lessons, test config, and gate scripts from the base branch.
+- **Owner approves** every production deploy and production data change.
 - **Synthetic data only** in tests, screenshots, issues, artifacts, and PRs.
-- **Pass links, not copies.** Give subagents an issue number, a commit, and file paths. Ask for short reports.
+- **Pass links, not copies.** Give subagents an issue number, commit, and paths; ask for short reports.
 
 ## pstack (optional)
 
-The loop works without pstack. When it is installed, use a single skill where the risk pays for it: `pstack:blast-radius` for a risky change, `pstack:correct` when the same kind of defect comes back, and `pstack:architect` for a hard design choice. The loop replaces pstack's router, `poteto-mode`.
+Works without pstack. When installed, use individual skills where risk pays: `pstack:blast-radius`, `pstack:correct`, `pstack:architect`. Do not use `poteto-mode`.

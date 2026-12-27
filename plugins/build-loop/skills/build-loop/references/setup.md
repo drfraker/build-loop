@@ -8,17 +8,17 @@ Work on a branch and open one pull request. The repo gets few files: the rules b
 2. **Check command.** One command runs lint, types, and all tests, and CI runs the same one. Prove it: break one test, run it, see a non-zero exit code, and put the test back. Repeat for lint and types. Docs, scripts, and config changes run it too.
 3. **Seed data and fakes.** One command rebuilds a local database with synthetic users for each role and sample records. Each outside service (payments, mail, AI) sits behind one interface with a fake, so the app runs with no outside account. Production hosting waits until the app is ready for real users.
 4. **Verify skill.** See below.
-5. **Worktree setup.** One command that gives a new worktree its own dependencies, database name, and port. Prove it: run the tests in two worktrees at the same time.
+5. **Worktree setup.** One command that gives a new worktree its own dependencies, database name, and port (manual worktrees go in a git-ignored `.worktrees/` folder inside the repo root; harnesses with native isolated workspaces such as Antigravity `/swarm` or `/teamwork` handle isolation automatically). Prove it: run the tests in two worktrees at the same time.
 6. **Rules block.** Copy `templates/agent-rules-snippet.md` into the rules file and fill it in. The version is the first entry in `references/changelog.md`. If the rules file is generated, change its source.
 7. **Review lessons.** Copy `templates/review-lessons.md` to the path that the rules block names.
 8. **GitHub.** Create the `idea` label: `gh api 'repos/{owner}/{repo}/labels' -f name=idea -f color=c5def5` (422 means that it exists). Write the first feature issue, and one issue for each idea that came up.
-9. **App docs**, when on: write a page for each area that exists and works now (`references/app-docs.md`).
+9. **App docs**, when on: write a page for each area that exists and works now (`references/app-docs.md`). Optionally wire `scripts/app-docs.sh` into CI or a harness lifecycle hook (for example `.agents/hooks.json` in Antigravity) so doc checks run automatically.
 
 Done when the check command has failed on purpose and then passed, the verify skill has run once, and the owner has the PR and a list of open questions.
 
 ## The verify skill
 
-It lives in the repo, at `.claude/skills/verify/SKILL.md` with its scripts beside it (`.agents/skills/verify/` for Codex). `pstack:create-verification-skill` can write it. It must:
+It lives in the repo, at `.agents/skills/verify/SKILL.md` with its scripts beside it (existing Claude-only projects may keep `.claude/skills/verify/`). `pstack:create-verification-skill` can write it. It must:
 
 - **Start** the database, the fakes, fresh seed data, built assets, the app, and a queue worker if the app has one. End with `ready`, or the log to read. Refuse to rebuild a database that is not local or for tests.
 - **Drive** a real browser. Sign in a seed user once and keep the session. Find elements by role and label. Wait for an element or the network, never for a fixed time.

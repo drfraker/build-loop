@@ -1,23 +1,23 @@
 # Build Loop
 
-A plugin for Claude and Codex that takes a software change from ask to pull request. One session leads. It starts parallel builders when the work splits cleanly, and a fresh reviewer when the change needs one.
+A harness-agnostic policy and verification layer for Antigravity, Claude Code, Codex, and other agent tools. `build-loop` owns the policy, fresh specialist prompts (designer, walkthrough, reviewer), GitHub records, and diff-checked app docs; the harness owns parallel orchestration, workspace isolation, and long-horizon handovers.
 
-Ask → Pick a lane → Spec → Build → Prove → Pull request
+Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check, Walkthrough, Visual check, Review) → Pull request
 
 | Lane | For | Who works |
 | --- | --- | --- |
 | **Small** | A clear change in one area | One session |
-| **Normal** | A new behavior, or a choice the owner must make | One session, then one fresh reviewer |
-| **Parallel** | Pieces that share no files | One lead, 2 to 5 builders at once, then one fresh reviewer |
+| **Normal** | A new behavior, or a choice the owner must make | Lead builds; fresh walkthrough, visual check if designed, and fresh reviewer |
+| **Parallel** | Pieces that share no files | Lead + 2 to 5 parallel builders (via the harness or `.worktrees/`), then walkthrough, visual check if designed, and fresh reviewer |
 
-Every change gets the full check. A change that a user can see also runs in a real browser. The owner approves the pull request.
+Every change gets the full check. A change that a user can see also runs in a real browser through an independent walkthrough subagent. For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request.
 
 ## Where things live
 
 | What | Where |
 | --- | --- |
 | Ideas | GitHub issues with the `idea` label |
-| Specs and decisions | The feature issue |
+| Specs, design path, and decisions | The feature issue |
 | Long plans | An artifact on that issue |
 | Parallel pieces | Sub-issues |
 | Test results, screenshots, review | The pull request |
@@ -28,12 +28,13 @@ GitHub artifacts are in preview. When they cannot be written, the text goes in t
 
 ## Install
 
-You install the plugin once, and it serves all your projects. Each project then keeps only its own facts in its repo (see "Use in a project"). Pick the install that fits where you work.
+You install the plugin or skill once (or per workspace), and it serves all your projects. Each project then keeps only its own facts in its repo (see "Use in a project"). Pick the install that fits where you work.
 
 | Where you work | Install | Reaches |
 | --- | --- | --- |
 | The Claude desktop app or claude.ai | On your account | Chat, cloud tasks, and Claude Code signed in to the same account |
 | Claude Code on one computer | In Claude Code | Every project on that computer, or one repo |
+| Antigravity | Link or copy the skill folder | One workspace or all projects |
 | Codex on one computer | In Codex | Codex on that computer |
 | Another agent tool | Copy the skill folder | That tool |
 
@@ -88,6 +89,18 @@ ln -s ~/code/build-loop/plugins/build-loop/skills/build-loop ~/.agents/skills/bu
 
 The Codex files follow the Codex docs but have not been run in Codex yet. Codex does not get the startup note, and its docs do not say that plugins load in Codex cloud tasks. For those, rely on the project's `AGENTS.md`. Open an issue if something fails.
 
+### In Antigravity
+
+Link or copy `plugins/build-loop/skills/build-loop` into `.agents/skills/build-loop` in a workspace (or `~/.gemini/config/skills/build-loop` globally):
+
+```bash
+git clone https://github.com/drfraker/build-loop ~/code/build-loop
+mkdir -p ~/.gemini/config/skills
+ln -s ~/code/build-loop/plugins/build-loop/skills/build-loop ~/.gemini/config/skills/build-loop
+```
+
+Antigravity discovers skills in `.agents/skills/` and `~/.gemini/config/skills/` automatically. Pair `build-loop` with Antigravity's native orchestrators: `/swarm` for parallel pieces with isolated working copies, `/teamwork` for multi-milestone autonomous builds with context handovers, and `/goal` for evidence-backed completion. Antigravity does not run Claude's `hooks/session-start.sh`; keep the `Build loop` block in `AGENTS.md`, and optionally wire `skills/build-loop/scripts/app-docs.sh` into `.agents/hooks.json` or CI.
+
 ### Another agent tool
 
 Copy `plugins/build-loop/skills/build-loop/` into your agent's skills folder.
@@ -96,7 +109,7 @@ Copy `plugins/build-loop/skills/build-loop/` into your agent's skills folder.
 
 - **A new project.** Say: **"Set up this project with the build loop."**
 - **A project on an older version.** Say: **"Update this project to the latest build loop."**
-- **A change.** Ask for it. In a project whose rules file has a `Build loop version:` line, a startup note tells Claude Code to use the loop.
+- **A change.** Ask for it. In a project whose rules file has a `Build loop version:` line, Claude Code prints a startup note pointing to the loop; other harnesses read it from `AGENTS.md`.
 - **Parallel work.** The lead picks the lane. You can also ask: "Split this across parallel builders."
 
 Keep your project's own notes on the loop in its rules file. A second skill named `build-loop` clashes with the plugin's.
@@ -112,6 +125,7 @@ Keep your project's own notes on the loop in its rules file. A second skill name
 - On your Claude account: nothing to do when **Sync automatically** is on. Otherwise open **Customize > Plugins**, select the marketplace, and choose **Check for updates**.
 - In Claude Code: auto-update is off by default for this marketplace. Run `/plugin marketplace update build-loop`, then `claude plugin update build-loop@build-loop` in a shell, then restart Claude Code or run `/reload-plugins`. To skip these steps next time, turn on auto-update for the marketplace under `/plugin`, Marketplaces.
 - In Codex: run `codex plugin marketplace upgrade build-loop`, then restart the app. With a linked skill folder, run `git -C ~/code/build-loop pull`.
+- In Antigravity: run `git -C ~/code/build-loop pull` for a linked skill folder, or copy `plugins/build-loop/skills/build-loop/` again.
 - A copied skill folder: copy `plugins/build-loop/skills/build-loop/` again.
 
 **2. Update each project, when the [changelog](plugins/build-loop/skills/build-loop/references/changelog.md) says "Project steps".** Say in the project: **"Update this project to the latest build loop."**
@@ -128,7 +142,7 @@ The update lists everything first and waits for your OK. It then moves the open 
 | --- | --- |
 | `skills/build-loop/SKILL.md` | The loop |
 | `skills/build-loop/references/` | Read only when needed: the Parallel lane, specs for risky flows, GitHub commands and templates, app docs, setup and update, changelog |
-| `skills/build-loop/prompts/` | The prompts for a builder and a reviewer |
+| `skills/build-loop/prompts/` | Short-lived prompts for `builder.md`, `designer.md`, `walkthrough.md`, and `reviewer.md` |
 | `skills/build-loop/scripts/app-docs.sh` | Lists the app docs pages that a branch may have made wrong |
 | `skills/build-loop/templates/` | The rules block and the review lessons file |
 | `hooks/session-start.sh` | The startup note (Claude Code) |

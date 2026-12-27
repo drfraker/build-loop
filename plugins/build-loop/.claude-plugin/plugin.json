@@ -1,7 +1,7 @@
 {
     "name": "build-loop",
     "version": "5.0.0",
-    "description": "Take a software change from ask to pull request in one session: a short spec on a GitHub issue, parallel builders when the work splits cleanly, one full check, a run in a real browser, and one fresh review. Plans and proof live on GitHub; docs on how the app works stay in the repo.",
+    "description": "Harness-agnostic policy and verification loop taking a software change from ask to pull request: a short spec and design path on a GitHub issue, harness-native parallel builders, fresh designer/walkthrough/reviewer prompts, one full check, and diff-checked app docs. Plans and proof live on GitHub.",
     "license": "MIT",
     "keywords": ["workflow", "agents", "verification", "code-review", "parallel"]
 }

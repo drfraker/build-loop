@@ -6,7 +6,7 @@
         {
             "name": "build-loop",
             "source": "./plugins/build-loop",
-            "description": "One session takes a change from ask to pull request, with parallel builders, a browser check, and a fresh review. Plans and proof live on GitHub."
+            "description": "Harness-agnostic policy and verification loop from ask to pull request, with fresh designer, walkthrough, and reviewer prompts, harness-native parallel orchestration, and diff-checked app docs. Plans and proof live on GitHub."
         }
     ]
 }
