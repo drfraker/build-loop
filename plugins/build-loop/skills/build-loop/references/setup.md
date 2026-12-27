@@ -33,7 +33,7 @@ Prove it with one run on a working flow and one on a flow that you broke on purp
 
 ## Update a project from 4.x or older
 
-Look for an open update PR first, and continue it.
+First look for an earlier update that stopped: an open PR, an update branch, or an open issue named "Project record before build loop 5". Continue it.
 
 ### 1. List, and get the owner's OK
 
@@ -48,12 +48,15 @@ Change nothing yet. Read these, where they exist:
 | `docs/plans/` | Unfinished: an artifact on its feature issue. Finished: only the record issue |
 | `docs/roles/` | Project rules: the rules file. Notes: a rule, a lesson, an app docs page, or an issue. Work in flight and open findings: issues |
 | Rules file, old loop sections | Replace them with the new block. Keep every project value and every rule that the skill does not have |
+| Project instructions and project memory (outside the repo) | Read them, or ask the owner to paste them. Each rule that the skill does not have: the rules file. Standing approvals: `Merges:`. Each item on the "waiting on owner" list: an issue |
 | `docs/review-rules.md` (1.x) | Review lessons, each with a trigger |
 | `.agents/playbooks/build-loop.md`, copied role prompts, `.claude/pstack-models.md` with only `session hook: off` | Nowhere |
 
 `docs/review-lessons.md`, `docs/design/`, `docs/help/`, and the `verify` skill stay. Files can have other names; read the rules file and the docs folder to find them.
 
-Then find every other file that names one of the old paths, roles, or the `Verified:` line: `git grep -nE 'docs/(spec|decisions|plans|roles)|Verified:'`. Tests, CI, scripts, and hooks can depend on them.
+Then find every other file that names one of the old paths, roles, or the `Verified:` line: `git grep -nE 'docs/(spec|decisions|plans|roles|review-rules)|playbooks/build-loop|pstack-models|Verified:'`. Tests, CI, scripts, and hooks can depend on them. Also list the open PRs and branches that change an old file. They merge first, or their changes move too.
+
+The 4.x ground rules hold a few rules that the skill does not repeat: a new gate only logs until the owner turns it on; the product name lives in one config value; the owner can freeze features before a launch. Ask the owner which ones to keep in the rules file.
 
 Show the owner the list: what moves where, how many issues it makes, what gets deleted, and what is unclear. If the repo is public, or is more public than its old notes, say so. **Wait for the OK.** This is the one step that does not continue on the recommendation.
 
@@ -70,5 +73,6 @@ Show the owner the list: what moves where, how many issues it makes, what gets d
 - Compare the old and new rules file. Each removed line is in the skill, moved, or named in the PR.
 - The grep from step 1 finds only what is meant to stay.
 - The full check passes.
+- Just before the merge, compare the old files at the recorded commit with the tip of the base branch: `git diff <sha> origin/<base> -- <old files>`. Move anything new, and add its permalink.
 
-Give the owner this list for outside the repo: in the project instructions, remove the ground rules, the Coordinator line, and role prompts, and use "Follow the build-loop skill"; stop the timed Reviewer checks; archive the role threads once their work in flight has an issue. pstack can stay or go.
+Give the owner this list for outside the repo: once their rules have moved, remove the ground rules, the Coordinator line, and role prompts from the project instructions, and use "Follow the build-loop skill"; stop the timed Reviewer checks; archive the role threads once their work in flight has an issue. pstack can stay or go.

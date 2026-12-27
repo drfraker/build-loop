@@ -74,7 +74,7 @@ gh api -X PATCH 'repos/{owner}/{repo}/issues/<n>/artifacts/<number>' -F body=@pl
 
 ## Pull request
 
-If the repo has a pull request template, fill in its headings and add the ones below that it lacks.
+If the repo has a pull request template, fill in its headings and add the ones below that it lacks. A Small change has no issue: leave out `Closes`, and prove the ask itself.
 
 ```markdown
 <What changes for the user, in one or two sentences.>
@@ -84,7 +84,7 @@ Closes #<feature issue>
 ## Proof
 - [x] D1 <the test or browser step that proves it>
 - Check: `<command>` passed on <commit>
-- Verify: <flows run>, screenshots in <artifact link>
+- Verify: <flows run>, screenshots in artifact `<name>`
 - Not tested: <what, and why>
 
 ## Review
@@ -105,9 +105,17 @@ gh api -X PATCH 'repos/{owner}/{repo}/pulls/<n>' -F body=@pr.md --jq .html_url
 
 ## Pull request artifact
 
+`PUT` creates the artifact, or adds a version to the one with that name. A name of only digits is refused. Read and delete by number.
+
 ```bash
-gh api -X PUT 'repos/{owner}/{repo}/pulls/<n>/artifacts/verify-report' -F body=@report.md
+gh api -X PUT 'repos/{owner}/{repo}/pulls/<n>/artifacts/verify-report' -F body=@report.md -f commit_oid=<full sha> --jq .number
+gh api 'repos/{owner}/{repo}/pulls/<n>/artifacts' --jq '.[] | [.number, .name] | @tsv'
+gh api 'repos/{owner}/{repo}/pulls/<n>/artifacts/<number>' --jq .artifact.body
 ```
+
+`commit_oid` ties the report to the commit that you tested. Name the artifact in the PR body.
+
+**Screenshots:** one HTML page with `-f type=embedded_html`, and each image as a `data:` URI (JPEG, resized). A page of 400 KB was accepted. A cloud session refused one of 4 MB, so split a large set over more artifacts.
 
 ## If artifacts cannot be written
 

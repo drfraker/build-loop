@@ -48,7 +48,7 @@ while IFS= read -r page; do
   hits=$(printf '%s' "$hits" | sed '/^$/d' | sort -u)
   [ -n "$hits" ] || continue
   covered="$covered$hits"$'\n'
-  if printf '%s\n' "$changed" | grep -qxF -- "$page"; then
+  if grep -qxF -- "$page" <<<"$changed"; then
     echo "OK $page"
   else
     echo "CHECK $page"

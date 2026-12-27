@@ -41,7 +41,7 @@ While they run, the lead works on something no piece owns, such as the browser f
 
 As each builder reports, without waiting for the others:
 
-1. Check that it changed only its own files: `git diff --name-only <base commit>...<feature>--<piece>`.
+1. Check that it changed only its own files: `git diff --name-only <feature>...<feature>--<piece>`.
 2. Merge it into the feature branch and run its tests there.
 3. Start any piece that was waiting on it, from the new feature branch commit.
 4. Remove its worktree and close its sub-issue.
