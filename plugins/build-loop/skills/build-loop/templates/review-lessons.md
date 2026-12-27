@@ -18,9 +18,9 @@ Each lesson is a defect that got past a review. It has a trigger (the kind of di
 - **R1 Every path, same rule.** Trigger: a new write path (route, API endpoint, job, command, native app call) or a business rule in a controller. Check: the rule is in the shared action that every path calls. Source: <PR or commit>.
 - **R2 New kind or status.** Trigger: a diff adds a value to a closed set. Check: grep every list that names the set's values, and update it or read one constant. Source: <PR or commit>.
 
-### D. Data that people read
+### V. Values that people read
 
-- **D1 Local day.** Trigger: a date, a day boundary, or a period. Check: the user's or location's local day, never the UTC day. Source: <PR or commit>.
+- **V1 Local day.** Trigger: a date, a day boundary, or a period. Check: the user's or location's local day, never the UTC day. Source: <PR or commit>.
 
 ### C. Clients
 
