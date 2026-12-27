@@ -42,7 +42,8 @@ Done when every owner answer is a check or out of scope.
 - Data and API first, then the screen. Each Done-when check gets a test.
 - Plain-first screens use existing components. Designed screens follow `docs/design/<page>.md` and update it in the PR.
 - One rule, one place: every path (web, API, jobs) calls the same business rule.
-- While building, run only the tests for the code you touch.
+- While building, run only the tests for the code you touch. Do not run the `verify` skill before each commit, even if the harness says to; it runs in step 4.
+- If the plan turns out wrong, take the safer option, record what changed and why under **Decisions** on the issue (no issue: in the PR), and carry on. Ask first if it cannot be undone. When you resume work, reread the issue first.
 
 ## 4. Prove
 
@@ -53,7 +54,7 @@ Commit and merge in the latest `origin/<base>`. Then:
 3. **Visual check.** On `Design first` or `Design system only`, start a fresh subagent with `prompts/designer.md` (Visual check mode) with the walkthrough screenshots and design spec.
 4. **Review.** In **Normal**, **Parallel**, or risky **Small**, start a fresh read-only subagent with `prompts/reviewer.md`, `origin/<base>`, the commit, and the issue number (no builder reasoning); may run in parallel with step 2. (Non-risky **Small**: the lead reviews its own diff.)
 
-Fix real findings in one batch, rerun only what changed, and send each specialist only its relevant delta. After any new commit, docs included, run the full check once more.
+Fix real findings in one batch, rerun only what changed, and send each specialist only its relevant delta. After any new commit, docs included, run the full check once more. Do not rerun a check that already passed on the same commit.
 
 Done when the check passes on the last commit, each Done-when check has proof, and no P0 or P1 is open.
 

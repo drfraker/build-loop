@@ -95,7 +95,7 @@ Closes #<feature issue>
 <Pages updated. For each other page marked CHECK, why it is still right.>
 
 ## For the owner
-<Risks, choices made on a recommendation, steps after the merge. Leave out if empty.>
+<Hardest to undo: the part that costs the most to reverse if it is wrong, and what proves it. Then risks, choices made on a recommendation or mid-build, and steps after the merge. Leave out what does not apply.>
 ```
 
 ```bash
