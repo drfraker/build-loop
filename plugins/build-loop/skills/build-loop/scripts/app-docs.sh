@@ -13,7 +13,7 @@ fork=$(git merge-base "$base" HEAD 2>/dev/null) || { echo "no common commit with
 switch=""
 for f in CLAUDE.md AGENTS.md; do
   [ -f "$f" ] || continue
-  switch=$(grep -iE '^[[:space:]]*([-*][[:space:]]+)?(\*\*)?App docs:(\*\*)?' "$f" 2>/dev/null | head -n 1 || true)
+  switch=$(grep -iE '^[[:space:]]*([-*][[:space:]]+)?([*`]+)?App docs:([*`]+)?' "$f" 2>/dev/null | head -n 1 || true)
   [ -n "$switch" ] && break
 done
 clean=$(printf '%s\n' "$switch" | tr -d '*`')

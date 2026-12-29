@@ -54,7 +54,7 @@ Change nothing yet. Read these, where they exist:
 
 `docs/review-lessons.md`, `docs/design/`, `docs/help/`, and the `verify` skill stay. Files can have other names; read the rules file and the docs folder to find them.
 
-Then find every other file that names one of the old paths, roles, or the `Verified:` line: `git grep -nE 'docs/(spec|decisions|plans|roles|review-rules)|playbooks/build-loop|pstack-models|Verified:'`. Tests, CI, scripts, and hooks can depend on them. Also list the open PRs and branches that change an old file. They merge first, or their changes move too.
+Then find every other file that names one of the old paths, roles, or the `Verified:` line: `git grep -nE 'docs/(spec|decisions|plans|roles|review-rules)|playbooks/build-loop|pstack-models|Verified:|verified-trailer'`. Tests, CI, scripts, and hooks can depend on them. Also list the open PRs and branches that change an old file. They merge first, or their changes move too.
 
 The 4.x ground rules hold a few rules that the skill does not repeat: a new gate only logs until the owner turns it on; the product name lives in one config value; the owner can freeze features before a launch. Ask the owner which ones to keep in the rules file.
 
