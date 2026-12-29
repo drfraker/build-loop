@@ -18,7 +18,7 @@ Done when the check command has failed on purpose and then passed, the verify sk
 
 ## The verify skill
 
-It lives in the repo, at `.agents/skills/verify/SKILL.md` with its scripts beside it. Because Claude Code scans `.claude/skills/` for project skills, link it there when using Claude Code (`mkdir -p .claude/skills && ln -s ../../.agents/skills/verify .claude/skills/verify`). Existing Claude-only projects may keep `.claude/skills/verify/` directly. `pstack:create-verification-skill` can write it. It must:
+It lives in the repo, at `.agents/skills/verify/SKILL.md` with its scripts beside it. Because Claude Code scans `.claude/skills/` for project skills, link it there when using Claude Code (`mkdir -p .claude/skills && ln -s ../../.agents/skills/verify .claude/skills/verify`). Existing Claude-only projects may keep `.claude/skills/verify/` directly. Set `disable-model-invocation: true` in `verify/SKILL.md` frontmatter: it stops Claude Code from injecting its built-in "run `verify` before each commit" instruction, while humans can still run `/verify` and Step 4 (`SKILL.md` / `prompts/walkthrough.md`) reads `verify/SKILL.md` directly. In Claude Code, run `/run-skill-generator` first to empirically discover and record clean-environment build/start/stop steps (`.claude/skills/run-<name>/`), then build `.agents/skills/verify/SKILL.md` on top of that recipe so it satisfies every bullet below. Outside Claude Code (or when installed), `pstack:create-verification-skill` can write it directly. It must:
 
 - **Start** the database, the fakes, fresh seed data, built assets, the app, and a queue worker if the app has one. End with `ready`, or the log to read. Refuse to rebuild a database that is not local or for tests.
 - **Drive** a real browser. Sign in a seed user once and keep the session. Find elements by role and label. Wait for an element or the network, never for a fixed time.
@@ -65,7 +65,7 @@ Show the owner the list: what moves where, how many issues it makes, what gets d
 1. **Record issue.** Create one issue, "Project record before build loop 5", with a permalink to each old file at the current commit of the base branch: `https://github.com/<owner>/<repo>/blob/<full sha>/<path>`. Git keeps these files, so nothing is lost. Close it when the update merges.
 2. **Issues.** Create the issues, and check each title against the open ones first. Keep the old IDs in the text (`was S4.2`), because tests and commits name them. After each one, add a line to the record issue: old section, new issue. A stopped update continues from that list.
 3. **Files.** On the branch: write the new rules block and app docs, fix the files from the grep, and delete the old files.
-4. **Check the parts of "New project" that the repo lacks**: a check command that fails, the verify skill, worktree setup.
+4. **Check the parts of "New project" that the repo lacks**: a check command that fails, the verify skill (ensure existing `verify/SKILL.md` sets `disable-model-invocation: true`, and symlink `.claude/skills/verify` if moved under `.agents/skills/verify`), worktree setup.
 
 ### 3. Prove
 

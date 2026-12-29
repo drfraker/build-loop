@@ -10,7 +10,7 @@ Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check,
 | **Normal** | A new behavior, or a choice the owner must make | Lead builds; fresh walkthrough, visual check if designed, and fresh reviewer |
 | **Parallel** | Pieces that share no files | Lead + 2 to 5 parallel builders (via the harness or `.worktrees/`), then walkthrough, visual check if designed, and fresh reviewer |
 
-Every change gets the full check. A change that a user can see also runs in a real browser (in the lead session for **Small**, and via an independent walkthrough subagent for **Normal** and **Parallel**). For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request.
+Every change gets the full check. A change that a user can see also runs in a real browser (in the lead session for **Small**, and via an independent walkthrough subagent for **Normal** and **Parallel**). For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Claude Projects, Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request.
 
 ## Where things live
 

@@ -21,11 +21,11 @@ Take the first that fits; switch lanes if the work changes.
 | **Normal** | New behavior, or a choice the owner must make | Spec on an issue. The lead builds. Fresh walkthrough and reviewer. |
 | **Parallel** | Normal change with 2+ pieces sharing no files (~30 min+ each) | Read `references/parallel.md`. |
 
-**Risky** means money, sign-in, permissions, tenant isolation, private data, migrations, or deletes; it always gets a fresh reviewer (pass the ask if there is no issue). For multi-milestone or long-running autonomous builds, use the harness's long-horizon orchestrator (e.g., Antigravity `/teamwork`, `/goal`, or a workflow runner) and run this loop per PR or milestone.
+**Risky** means money, sign-in, permissions, tenant isolation, private data, migrations, or deletes; it always gets a fresh reviewer (pass the ask if there is no issue). For multi-milestone or long-running autonomous builds, use the harness's long-horizon orchestrator (e.g., Claude Projects, Antigravity `/teamwork`, `/goal`, or a workflow runner) and run this loop per PR or milestone.
 
 ## 2. Spec (Normal and Parallel)
 
-Search open issues and PRs for overlap, then read the code. Ask the owner only what the code cannot answer: one message, each question with a recommended answer. Continue on the recommendation unless irreversible.
+Search open issues and PRs for overlap, then read the code. Ask the owner only what the code cannot answer, each question with a recommendation. For Normal or async runs, batch in one message and continue unless irreversible; for big or Parallel interactive work, interview on design-shaping questions (and blind spots) first before spawning builders.
 
 Write the issue (`references/github.md`): goal, out of scope, **Design path**, and **Done when** checks (`D1`, `D2`, ...) provable by test or browser. For stateful records or risky ordering/retries, also read `references/spec.md`.
 
@@ -50,7 +50,7 @@ Done when every owner answer is a check or out of scope.
 Commit and merge in the latest `origin/<base>`. Then:
 
 1. **App docs.** Run `scripts/app-docs.sh origin/<base>` (no-op when off). Update each `CHECK` page (or justify in the PR) and affected `docs/help/` articles. Commit.
-2. **Check, then Walkthrough.** Run the full check command once. Then, for user-visible changes: in non-risky **Small**, the lead runs the `verify` skill itself; otherwise start a fresh subagent with `prompts/walkthrough.md` (no builder reasoning) to drive the app and save screenshots. **Do not run Check and Walkthrough concurrently in the same checkout** unless databases, ports, and build dirs are isolated.
+2. **Check, then Walkthrough.** Run the full check command once. Then, for user-visible changes: in non-risky **Small**, the lead reads and follows `verify/SKILL.md` (`.agents/skills/verify/` or `.claude/skills/verify/`) itself; otherwise start a fresh subagent with `prompts/walkthrough.md` (no builder reasoning) to drive the app and save screenshots. **Do not run Check and Walkthrough concurrently in the same checkout** unless databases, ports, and build dirs are isolated.
 3. **Visual check.** On `Design first` or `Design system only`, start a fresh subagent with `prompts/designer.md` (Visual check mode) with the walkthrough screenshots and design spec.
 4. **Review.** In **Normal**, **Parallel**, or risky **Small**, start a fresh read-only subagent with `prompts/reviewer.md`, `origin/<base>`, the commit, and the issue number (no builder reasoning); may run in parallel with step 2. (Non-risky **Small**: the lead reviews its own diff.)
 
@@ -60,7 +60,7 @@ Done when the check passes on the last commit, each Done-when check has proof, a
 
 ## 5. Ship
 
-Open one PR closing the issue, with proof in the body (`references/github.md`). The owner merges unless the rules file says otherwise. File follow-up ideas with label `idea`; record decisions on the issue they belong to.
+Open one PR closing the issue, with proof in the body (`references/github.md`). Use the harness's PR watcher for CI and comments when available (Claude Code `/steward` or Cloud Auto-fix, Antigravity `babysit`; prefer `/steward` over `/ship` so review is not rerun). The owner merges unless the rules file says otherwise. File follow-up ideas with label `idea`; record decisions on the issue they belong to.
 
 ## Rules that always hold
 

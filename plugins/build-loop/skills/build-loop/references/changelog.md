@@ -2,17 +2,17 @@
 
 The newest version is first. **Project steps** means that each project needs an update (`references/setup.md`). **No project steps** means that the plugin update is enough.
 
-## 5.0.0 (2026-12-27)
+## 5.0.0 (2026-12-29)
 
 **Project steps.** The update in `references/setup.md` works from any older version and replaces the steps of every version before this one.
 
 - **Harness-agnostic lead loop.** Works across Antigravity, Claude Code, Codex, and other agent tools. One lead owns a change from ask to pull request in one of three lanes (Small, Normal, or Parallel) and defers orchestration, isolation, and long-horizon handovers to the harness where supported. Persistent role threads, role files, handovers, and timed checks are gone.
 - **Fresh specialist prompts.** Short-lived, context-isolated subagents handle design passes and visual checks (`prompts/designer.md`), independent browser walkthroughs (`prompts/walkthrough.md`), and code reviews (`prompts/reviewer.md`).
 - **Builders work side by side.** In the Parallel lane, the lead builds the shared ground first (minimal real code where tests need it). Then 2 to 5 builders each work in an isolated workspace (native harness isolation or a git-ignored `.worktrees/` dir), on files that no other builder touches.
-- **Checks run once, without racing.** Builders run only their own tests. On the joined branch, the full check runs before the walkthrough (never concurrently in the same checkout), followed by any visual check; the read-only review can run in parallel with checks. Fixes rerun only what changed, then one final full check. The `verify` skill runs only at the Prove step, because Claude Code otherwise runs a project skill with that name before each commit. A check that passed is not rerun on the same commit.
+- **Checks run once, without racing.** Builders run only their own tests. On the joined branch, the full check runs before the walkthrough (never concurrently in the same checkout), followed by any visual check; the read-only review can run in parallel with checks. Fixes rerun only what changed, then one final full check. New and updated `verify/SKILL.md` files set `disable-model-invocation: true` so Claude Code does not inject its pre-commit `verify` trigger (with the prose rule remaining as a fallback for un-updated repos). A check that passed is not rerun on the same commit.
 - **Mid-build changes are recorded.** When the plan turns out wrong, the lead takes the safer option and writes it under Decisions on the issue. The PR names the part that is hardest to undo.
 - **GitHub holds the plan and the proof.** Specs, decisions, ideas, and plans move from `docs/` to issues, sub-issues, and artifacts. Test results, screenshots, and reviews go on the pull request. The `Verified:` commit line and its hook are gone.
-- **App docs and verify skill.** `docs/app/` says how the app works; with `App docs: on`, `scripts/app-docs.sh` lists pages a change may have made wrong. New projects default the `verify` skill to `.agents/skills/verify/`.
+- **App docs and verify skill.** `docs/app/` says how the app works; with `App docs: on`, `scripts/app-docs.sh` lists pages a change may have made wrong. New projects default the `verify` skill to `.agents/skills/verify/`, and in Claude Code can bootstrap startup discovery with `/run-skill-generator`.
 - **pstack is optional.** The loop does not use its router.
 - **Templates moved** into the skill folder, so a copied or linked skill has them.
 
