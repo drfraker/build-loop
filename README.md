@@ -122,7 +122,7 @@ Add this line to the build loop block in the rules file:
 - Ship: direct push until develop exists
 ```
 
-While GitHub has no `develop` branch, each change goes straight to main after the same checks and review. When the work starts to matter, create `develop`, and the loop opens pull requests into it from then on. The loop recommends this when the first real user, real data, or live payment arrives, but the switch is yours.
+While GitHub has no `develop` branch, each change goes straight to main after the same checks and review. When the work starts to matter, create `develop`, and the loop opens pull requests into it from then on. The loop recommends this before the app goes live, but the switch is yours.
 
 Without the line, changes go through a pull request unless you ask for autopush. A push that would deploy to production still needs your approval, and a tool or branch protection that blocks pushes to main still wins.
 
