@@ -117,6 +117,12 @@ printf '%s\n' "- Build loop version: 5.0.0" "- App docs: on (./docs/custom/)" > 
 out="$(cd "$TMP/work" && bash "$APPDOCS" origin/main)"
 grep -qx "CHECK docs/custom/other.md" <<<"$out" || fail "custom dir failed: $out"
 
+# Shared rules file: the block is in AGENTS.md, and CLAUDE.md only imports it
+printf '%s\n' "@AGENTS.md" "" "## Claude Code" > "$TMP/work/CLAUDE.md"
+printf '%s\n' "- Build loop version: 5.0.0" "- App docs: on" > "$TMP/work/AGENTS.md"
+out="$(cd "$TMP/work" && bash "$APPDOCS" origin/main)"
+grep -qx "CHECK docs/app/billing.md" <<<"$out" || fail "block in AGENTS.md behind an import was not read: $out"
+
 # Rename handling (--no-renames reports old and new paths)
 git -C "$TMP/work" mv app/billing/calc.js app/billing/renamed.js
 printf '%s\n' "- Build loop version: 5.0.0" "- App docs: on" > "$TMP/work/CLAUDE.md"
@@ -130,6 +136,12 @@ echo "- Build loop version: 5.0.0" > "$TMP/s5/CLAUDE.md"
 out5="$(CLAUDE_PROJECT_DIR="$TMP/s5" sh "$SESSION")"
 grep -q "Load the build-loop skill" <<<"$out5" || fail "s5 missing startup note: $out5"
 grep -q "still set up for" <<<"$out5" && fail "s5 unexpected upgrade warning: $out5"
+
+make_repo "$TMP/shared"
+echo "@AGENTS.md" > "$TMP/shared/CLAUDE.md"
+echo "- Build loop version: 4.1.0" > "$TMP/shared/AGENTS.md"
+outs="$(CLAUDE_PROJECT_DIR="$TMP/shared" sh "$SESSION")"
+grep -q "still set up for build loop 4.x" <<<"$outs" || fail "version in AGENTS.md behind an import was not read: $outs"
 
 make_repo "$TMP/s4"
 echo "- **Build loop version:** 4.1.0" > "$TMP/s4/CLAUDE.md"

@@ -13,6 +13,7 @@ The newest version is first. **Project steps** means that each project needs an 
 - **Mid-build changes are recorded.** When the plan turns out wrong, the lead takes the safer option and writes it under Decisions on the issue. The PR names the part that is hardest to undo.
 - **GitHub holds the plan and the proof.** Specs, decisions, ideas, and plans move from `docs/` to issues, sub-issues, and artifacts. Test results, screenshots, and reviews go on the pull request. The `Verified:` commit line and its hook are gone.
 - **App docs and verify skill.** `docs/app/` says how the app works; with `App docs: on`, `scripts/app-docs.sh` lists pages a change may have made wrong. New projects default the `verify` skill to `.agents/skills/verify/`, and in Claude Code can bootstrap startup discovery with `/run-skill-generator`.
+- **One rules file for every tool.** The build loop block goes in `AGENTS.md`, which Codex and Antigravity read, and `CLAUDE.md` imports it with `@AGENTS.md`. The project update moves a block that is only in `CLAUDE.md`.
 - **pstack is optional.** The loop does not use its router.
 - **Templates moved** into the skill folder, so a copied or linked skill has them.
 

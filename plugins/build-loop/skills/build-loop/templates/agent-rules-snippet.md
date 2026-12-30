@@ -1,4 +1,4 @@
-<!-- Paste into CLAUDE.md or AGENTS.md. Fill in <...>. Keep each "Name:" label as it is: scripts read them. -->
+<!-- Paste into AGENTS.md, and make CLAUDE.md import that file (references/setup.md, "Rules block"). Fill in <...>. Keep each "Name:" label as it is: scripts read them. -->
 
 ## Build loop
 

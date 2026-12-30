@@ -9,7 +9,7 @@ Work on a branch and open one pull request. The repo gets few files: the rules b
 3. **Seed data and fakes.** One command rebuilds a local database with synthetic users for each role and sample records. Each outside service (payments, mail, AI) sits behind one interface with a fake, so the app runs with no outside account. Production hosting waits until the app is ready for real users.
 4. **Verify skill.** See below.
 5. **Worktree setup.** One command that gives a new worktree its own dependencies, database name, and port (manual worktrees go in a git-ignored `.worktrees/` folder inside the repo root; harnesses with native isolated workspaces such as Antigravity `/swarm` or `/teamwork` handle isolation automatically). Prove it: run the tests in two worktrees at the same time.
-6. **Rules block.** Copy `templates/agent-rules-snippet.md` into the rules file and fill it in. The version is the first entry in `references/changelog.md`. If the rules file is generated, change its source.
+6. **Rules block.** Copy `templates/agent-rules-snippet.md` into `AGENTS.md` at the repo root and fill it in. Codex and Antigravity read `AGENTS.md`, not `CLAUDE.md`. For Claude Code, put the line `@AGENTS.md` at the top of `CLAUDE.md` (create it if needed), outside any code block, and keep only Claude-specific rules below it. Never keep the block in both files: the scripts read `CLAUDE.md` first, so an old copy there wins. The version is the first entry in `references/changelog.md`. If a rules file is generated, change its source.
 7. **Review lessons.** Copy `templates/review-lessons.md` to the path that the rules block names.
 8. **GitHub.** Create the `idea` label: `gh api 'repos/{owner}/{repo}/labels' -f name=idea -f color=c5def5` (422 means that it exists). Write the first feature issue, and one issue for each idea that came up.
 9. **App docs**, when on: write a page for each area that exists and works now (`references/app-docs.md`). Optionally wire `scripts/app-docs.sh` into CI or a harness lifecycle hook (for example `.agents/hooks.json` in Antigravity) so doc checks run automatically.
@@ -47,7 +47,7 @@ Change nothing yet. Read these, where they exist:
 | Idea lists, backlogs, "later" notes | An `idea` issue each |
 | `docs/plans/` | Unfinished: an artifact on its feature issue. Finished: only the record issue |
 | `docs/roles/` | Project rules: the rules file. Notes: a rule, a lesson, an app docs page, or an issue. Work in flight and open findings: issues |
-| Rules file, old loop sections | Replace them with the new block. Keep every project value and every rule that the skill does not have |
+| Rules file, old loop sections | Replace them with the new block, in `AGENTS.md` (step 6 of "New project"). Keep every project value and every rule that the skill does not have. Move rules that every tool needs from `CLAUDE.md` to `AGENTS.md`, and leave the import and the Claude-specific rules |
 | Project instructions and project memory (outside the repo) | Read them, or ask the owner to paste them. Each rule that the skill does not have: the rules file. Standing approvals: `Merges:`. Each item on the "waiting on owner" list: an issue |
 | `docs/review-rules.md` (1.x) | Review lessons, each with a trigger |
 | `.agents/playbooks/build-loop.md`, copied role prompts, `.claude/pstack-models.md` with only `session hook: off` | Nowhere |

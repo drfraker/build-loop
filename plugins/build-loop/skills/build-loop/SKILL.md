@@ -9,7 +9,7 @@ A thin, harness-agnostic policy and verification layer (Antigravity, Claude Code
 
 To set up a project, or when `Build loop version:` is below 5, read `references/setup.md` first.
 
-The project's rules file (`CLAUDE.md` or `AGENTS.md`) gives the check command, base branch, and other values, and wins over this skill. Below version 5, only project values and project rules win; ignore old loop steps (roles, `docs/spec.md`, `Verified:` lines).
+The project's rules file (`AGENTS.md`, imported by `CLAUDE.md`; in some projects only `CLAUDE.md`) gives the check command, base branch, and other values, and wins over this skill. Below version 5, only project values and project rules win; ignore old loop steps (roles, `docs/spec.md`, `Verified:` lines).
 
 ## 1. Pick a lane
 

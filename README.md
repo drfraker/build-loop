@@ -22,7 +22,7 @@ Every change gets the full check. A change that a user can see also runs in a re
 | Parallel pieces | Sub-issues |
 | Test results, screenshots, review | The pull request |
 | How the app works | `docs/app/` in the repo, when `App docs: on` |
-| Project values and rules | `CLAUDE.md` or `AGENTS.md` |
+| Project values and rules | `AGENTS.md`, imported by `CLAUDE.md` with `@AGENTS.md` |
 
 GitHub artifacts are in preview. When they cannot be written, the text goes in the issue or pull request body.
 
