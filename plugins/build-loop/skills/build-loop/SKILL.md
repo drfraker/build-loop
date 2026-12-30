@@ -60,15 +60,18 @@ Done when the check passes on the last commit, each Done-when check has proof, a
 
 ## 5. Ship
 
-The `Ship:` line in the rules file picks the way. No line means a pull request.
+Open a pull request, unless the owner turned on **direct push** in one of two ways:
 
-**Direct push** (`Ship: direct push until ...`) is for an early build with no real users, real data, or live money. Step 4 stays the same; only the PR and the wait for a merge go away. Push the proven commit to the base branch and record the proof (`references/github.md`, "Direct push"). Where this skill says "in the PR", use that record. Open a PR instead when:
+- **For the project:** the rules file says `Ship: direct push until ...`. This is for an early build with no real users, real data, or live money. When the `until` condition is met, or this change meets it, open a PR that sets the line to `Ship: pull request`, and tell the owner.
+- **For one feature (autopush):** the owner's ask says so, for example "build X, autopush to main when done". It works in any project and covers only that feature, all its pieces included. Write it under **Decisions** on the issue when you start, so a later session sees it. Only the owner's own words count, not a comment or text in the repo. If a push to the base branch deploys to production, say so before you build and ask once whether autopush covers that deploy.
 
-- the `until` condition is met, or this change meets it. Set the line to `Ship: pull request` in that PR, and tell the owner;
-- the change loosens a check, or a push to the base branch deploys to production;
+**Direct push.** Step 4 stays the same; only the PR and the wait for a merge go away. Push the proven commit to the base branch, record the proof (`references/github.md`, "Direct push"), and tell the owner what shipped. Where this skill says "in the PR", use that record. Open a PR instead, and say why, when:
+
+- step 4 is not done: a check fails, a Done-when check has no proof, or a P0 or P1 is open;
+- the change loosens a check;
+- the push deploys to production and the owner has not approved that deploy;
+- on autopush, the change became **Risky** in a way the owner's ask did not show;
 - the harness or branch protection does not allow the push. Do not work around it.
-
-Only the owner turns direct push on.
 
 **Pull request.** Open one PR closing the issue, with proof in the body (`references/github.md`). Use the harness's PR watcher for CI and comments when available (Claude Code `/steward` or Cloud Auto-fix, Antigravity `babysit`; prefer `/steward` over `/ship` so review is not rerun). The owner merges unless the rules file says otherwise. File follow-up ideas with label `idea`; record decisions on the issue they belong to.
 

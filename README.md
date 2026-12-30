@@ -2,7 +2,7 @@
 
 A harness-agnostic policy and verification layer for Antigravity, Claude Code, Codex, and other agent tools. `build-loop` owns the policy, fresh specialist prompts (designer, walkthrough, reviewer), GitHub records, and diff-checked app docs; the harness owns parallel orchestration, workspace isolation, and long-horizon handovers.
 
-Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check, Walkthrough, Visual check, Review) → Pull request (or a direct push, for early builds)
+Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check, Walkthrough, Visual check, Review) → Pull request (or a direct push, when you allow it)
 
 | Lane | For | Who works |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check,
 | **Normal** | A new behavior, or a choice the owner must make | Lead builds; fresh walkthrough, visual check if designed, and fresh reviewer |
 | **Parallel** | Pieces that share no files | Lead + 2 to 5 parallel builders (via the harness or `.worktrees/`), then walkthrough, visual check if designed, and fresh reviewer |
 
-Every change gets the full check. A change that a user can see also runs in a real browser (in the lead session for non-risky **Small**, and via an independent walkthrough subagent for **Normal**, **Parallel**, and risky **Small**). For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Claude Projects, Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request, unless the project allows direct pushes (see "Early builds").
+Every change gets the full check. A change that a user can see also runs in a real browser (in the lead session for non-risky **Small**, and via an independent walkthrough subagent for **Normal**, **Parallel**, and risky **Small**). For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Claude Projects, Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request, unless you turn on direct pushes for the project or for one feature (see "Early builds" and "Autopush one feature").
 
 ## Where things live
 
@@ -122,7 +122,11 @@ Before an app has real users, real data, or live payments, you can skip pull req
 - Ship: direct push until the first real user, real data, or live payment
 ```
 
-Every change still gets the same checks and review before the push. When the condition is met, the loop goes back to pull requests and tells you. Without the line, every change goes through a pull request. A tool or branch protection that blocks pushes to main still wins, and the loop then opens a pull request.
+Every change still gets the same checks and review before the push. When the condition is met, the loop goes back to pull requests and tells you. Without the line, changes go through a pull request unless you ask for autopush. A tool or branch protection that blocks pushes to main still wins, and the loop then opens a pull request.
+
+### Autopush one feature
+
+In any project, say it in the ask: **"Build X, autopush to main when done."** It covers that feature only. The checks and review still run, and the loop pushes to main when they pass, then tells you what shipped. If a push to main deploys to production, it asks you once at the start whether to include the deploy. It opens a pull request instead if the feature cannot be fully proven, loosens a check, or turns out risky in a way you did not ask for.
 
 ### App docs
 
