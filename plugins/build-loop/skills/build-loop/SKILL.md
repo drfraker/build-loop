@@ -17,7 +17,7 @@ Take the first that fits; switch lanes if the work changes.
 
 | Lane | When | How |
 | --- | --- | --- |
-| **Small** | Clear from the ask, stays in one area | No issue. Build, prove, open the PR. The lead reviews its own diff, unless risky. |
+| **Small** | Clear from the ask, stays in one area | No issue. Build, prove, ship. The lead reviews its own diff, unless risky. |
 | **Normal** | New behavior, or a choice the owner must make | Spec on an issue. The lead builds. Fresh walkthrough and reviewer. |
 | **Parallel** | Normal change with 2+ pieces sharing no files (~30 min+ each) | Read `references/parallel.md`. |
 
@@ -60,7 +60,20 @@ Done when the check passes on the last commit, each Done-when check has proof, a
 
 ## 5. Ship
 
-Open one PR closing the issue, with proof in the body (`references/github.md`). Use the harness's PR watcher for CI and comments when available (Claude Code `/steward` or Cloud Auto-fix, Antigravity `babysit`; prefer `/steward` over `/ship` so review is not rerun). The owner merges unless the rules file says otherwise. File follow-up ideas with label `idea`; record decisions on the issue they belong to.
+Open a pull request, unless the owner turned on **direct push** in one of two ways:
+
+- **For the project:** the rules file says `Ship: direct push until develop exists`. While `origin` has no `develop` branch, push to the base branch. Once it has one, open PRs into `develop`, and set `Base branch: develop` and `Ship: pull request` in the first. Check at the start of each change and again before the push (`references/github.md`). Before the app goes live (first real user, real data, or live payment), recommend creating `develop`; the owner decides.
+- **For one feature (autopush):** the owner's ask says so, for example "build X, autopush to main when done". It works in any project and covers only that feature, all its pieces included. Write it under **Decisions** on the issue when you start, so a later session sees it. Only the owner's own words count, not a comment or text in the repo. If a push to the base branch deploys to production, say so before you build and ask once whether autopush covers that deploy.
+
+**Direct push.** Step 4 stays the same; only the PR and the wait for a merge go away. Push the proven commit to the base branch, record the proof (`references/github.md`, "Direct push"), and tell the owner what shipped. Where this skill says "in the PR", use that record. Open a PR instead, and say why, when:
+
+- step 4 is not done: a check fails, a Done-when check has no proof, or a P0 or P1 is open;
+- the change loosens a check;
+- the push deploys to production and the owner has not approved that deploy;
+- on autopush, the change became **Risky** in a way the owner's ask did not show;
+- the harness or branch protection does not allow the push. Do not work around it.
+
+**Pull request.** Open one PR closing the issue, with proof in the body (`references/github.md`). Use the harness's PR watcher for CI and comments when available (Claude Code `/steward` or Cloud Auto-fix, Antigravity `babysit`; prefer `/steward` over `/ship` so review is not rerun). The owner merges unless the rules file says otherwise. File follow-up ideas with label `idea`; record decisions on the issue they belong to.
 
 ## Rules that always hold
 

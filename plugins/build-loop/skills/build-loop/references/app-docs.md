@@ -1,6 +1,6 @@
 # App docs
 
-App docs explain how the app works today, for people and agents that change it. They live in the repo, so they change in the same PR as the code. Plans, ideas, and history belong on GitHub.
+App docs explain how the app works today, for people and agents that change it. They live in the repo, so they change together with the code. Plans, ideas, and history belong on GitHub.
 
 ## The switch
 

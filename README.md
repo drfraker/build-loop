@@ -2,7 +2,7 @@
 
 A harness-agnostic policy and verification layer for Antigravity, Claude Code, Codex, and other agent tools. `build-loop` owns the policy, fresh specialist prompts (designer, walkthrough, reviewer), GitHub records, and diff-checked app docs; the harness owns parallel orchestration, workspace isolation, and long-horizon handovers.
 
-Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check, Walkthrough, Visual check, Review) → Pull request
+Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check, Walkthrough, Visual check, Review) → Pull request (or a direct push, when you allow it)
 
 | Lane | For | Who works |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check,
 | **Normal** | A new behavior, or a choice the owner must make | Lead builds; fresh walkthrough, visual check if designed, and fresh reviewer |
 | **Parallel** | Pieces that share no files | Lead + 2 to 5 parallel builders (via the harness or `.worktrees/`), then walkthrough, visual check if designed, and fresh reviewer |
 
-Every change gets the full check. A change that a user can see also runs in a real browser (in the lead session for non-risky **Small**, and via an independent walkthrough subagent for **Normal**, **Parallel**, and risky **Small**). For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Claude Projects, Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request.
+Every change gets the full check. A change that a user can see also runs in a real browser (in the lead session for non-risky **Small**, and via an independent walkthrough subagent for **Normal**, **Parallel**, and risky **Small**). For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Claude Projects, Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request, unless you turn on direct pushes for the project or for one feature (see "Early builds" and "Autopush one feature").
 
 ## Where things live
 
@@ -20,7 +20,7 @@ Every change gets the full check. A change that a user can see also runs in a re
 | Specs, design path, and decisions | The feature issue |
 | Long plans | An artifact on that issue |
 | Parallel pieces | Sub-issues |
-| Test results, screenshots, review | The pull request |
+| Test results, screenshots, review | The pull request, or the issue or commit message for a direct push |
 | How the app works | `docs/app/` in the repo, when `App docs: on` |
 | Project values and rules | `AGENTS.md`, imported by `CLAUDE.md` with `@AGENTS.md` |
 
@@ -113,6 +113,22 @@ Copy `plugins/build-loop/skills/build-loop/` into your agent's skills folder.
 - **Parallel work.** The lead picks the lane. You can also ask: "Split this across parallel builders."
 
 Keep your project's own notes on the loop in its rules file. A second skill named `build-loop` clashes with the plugin's.
+
+### Early builds: no pull requests until there is a develop branch
+
+Add this line to the build loop block in the rules file:
+
+```text
+- Ship: direct push until develop exists
+```
+
+While GitHub has no `develop` branch, each change goes straight to main after the same checks and review. When the work starts to matter, create `develop`, and the loop opens pull requests into it from then on. The loop recommends this before the app goes live, but the switch is yours.
+
+Without the line, changes go through a pull request unless you ask for autopush. A push that would deploy to production still needs your approval, and a tool or branch protection that blocks pushes to main still wins.
+
+### Autopush one feature
+
+In any project, say it in the ask: **"Build X, autopush to main when done."** It covers that feature only. The checks and review still run, and the loop pushes to main when they pass, then tells you what shipped. If a push to main deploys to production, it asks you once at the start whether to include the deploy. It opens a pull request instead if the feature cannot be fully proven, loosens a check, or turns out risky in a way you did not ask for.
 
 ### App docs
 

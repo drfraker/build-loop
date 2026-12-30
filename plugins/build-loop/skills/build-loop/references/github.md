@@ -6,7 +6,7 @@
 | Spec and decisions | The feature issue |
 | Plan too long for the issue body (over about 60 lines) | An artifact on that issue |
 | Parallel piece | A sub-issue of the feature issue |
-| Test results, screenshots, review | The pull request |
+| Test results, screenshots, review | The pull request. Direct push: a comment on the feature issue, or the commit message when there is no issue |
 
 `gh` fills in `{owner}` and `{repo}` from the git remote. Write each body to a file under `/tmp/` first (never inside the repo, so `git add` or `/ship` cannot commit it), so that the shell changes nothing in it. The commands use REST, because some cloud sessions refuse `gh issue` and `gh pr`.
 
@@ -103,6 +103,26 @@ git push -u origin <branch>
 gh api 'repos/{owner}/{repo}/pulls' -f title='<title>' -f head='<branch>' -f base='<base>' -F body=@/tmp/pr.md --jq '[.number, .html_url] | @tsv'
 gh api -X PATCH 'repos/{owner}/{repo}/pulls/<n>' -F body=@/tmp/pr.md --jq .html_url
 ```
+
+## Direct push
+
+Only when the project or the owner's ask allows it and no exception in `SKILL.md` step 5 applies. For `Ship: direct push until develop exists`, look for the branch on GitHub, not in the local clone:
+
+```bash
+git ls-remote --exit-code origin refs/heads/develop   # 0: exists, open a PR into it. 2: does not exist, push. Anything else: could not tell, open a PR
+```
+
+Put `Closes #<feature issue>` in a commit message before the final check (it closes the issue when the base is the default branch; otherwise close it by hand). A Small change with no issue puts its proof there too, in a few lines: what was tested, what was not, and the hardest part to undo.
+
+```bash
+git fetch origin <base>
+git merge-base --is-ancestor origin/<base> HEAD && git push origin HEAD:<base>
+gh api 'repos/{owner}/{repo}/issues/<n>/comments' -F body=@/tmp/proof.md --jq .html_url   # the PR body's sections, plus the pushed commit
+```
+
+- If the base moved, merge it in, run the full check again, and push. Never force-push the base branch.
+- Screenshots go in an artifact on the issue.
+- Watch CI on the pushed commit. If it fails, fix it or revert the change before any other work: everyone builds on this branch.
 
 ## Pull request artifact
 

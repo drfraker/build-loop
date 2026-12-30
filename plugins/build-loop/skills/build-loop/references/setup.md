@@ -4,7 +4,7 @@ Work on a branch and open one pull request. The repo gets few files: the rules b
 
 ## New project
 
-1. **Ask**, in one message, with a recommended answer for each: what the product does and for whom; what the first version must do and must not do; the stack, database, and outside services; personal, health, or payment data and the laws that apply; user roles; who merges; app docs on or off (recommend on). Read the code and any spec first, and skip what they answer.
+1. **Ask**, in one message, with a recommended answer for each: what the product does and for whom; what the first version must do and must not do; the stack, database, and outside services; personal, health, or payment data and the laws that apply; user roles; who merges; direct push to the base branch or pull requests (recommend `direct push until develop exists`, and pull requests if the app already has real users, real data, or live payments); app docs on or off (recommend on). Read the code and any spec first, and skip what they answer.
 2. **Check command.** One command runs lint, types, and all tests, and CI runs the same one. Prove it: break one test, run it, see a non-zero exit code, and put the test back. Repeat for lint and types. Docs, scripts, and config changes run it too.
 3. **Seed data and fakes.** One command rebuilds a local database with synthetic users for each role and sample records. Each outside service (payments, mail, AI) sits behind one interface with a fake, so the app runs with no outside account. Production hosting waits until the app is ready for real users.
 4. **Verify skill.** See below.
