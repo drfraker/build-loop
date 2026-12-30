@@ -2,7 +2,7 @@
 
 A harness-agnostic policy and verification layer for Antigravity, Claude Code, Codex, and other agent tools. `build-loop` owns the policy, fresh specialist prompts (designer, walkthrough, reviewer), GitHub records, and diff-checked app docs; the harness owns parallel orchestration, workspace isolation, and long-horizon handovers.
 
-Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check, Walkthrough, Visual check, Review) → Pull request
+Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check, Walkthrough, Visual check, Review) → Pull request (or a direct push, for early builds)
 
 | Lane | For | Who works |
 | --- | --- | --- |
@@ -10,7 +10,7 @@ Ask → Pick a lane → Spec & Design path → Build → Prove (App docs, Check,
 | **Normal** | A new behavior, or a choice the owner must make | Lead builds; fresh walkthrough, visual check if designed, and fresh reviewer |
 | **Parallel** | Pieces that share no files | Lead + 2 to 5 parallel builders (via the harness or `.worktrees/`), then walkthrough, visual check if designed, and fresh reviewer |
 
-Every change gets the full check. A change that a user can see also runs in a real browser (in the lead session for non-risky **Small**, and via an independent walkthrough subagent for **Normal**, **Parallel**, and risky **Small**). For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Claude Projects, Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request.
+Every change gets the full check. A change that a user can see also runs in a real browser (in the lead session for non-risky **Small**, and via an independent walkthrough subagent for **Normal**, **Parallel**, and risky **Small**). For long-running or multi-milestone autonomous builds, pair this loop with your harness's long-horizon orchestrator (such as Claude Projects, Antigravity `/teamwork`, `/goal`, or a workflow runner). The owner approves the pull request, unless the project allows direct pushes (see "Early builds").
 
 ## Where things live
 
@@ -20,7 +20,7 @@ Every change gets the full check. A change that a user can see also runs in a re
 | Specs, design path, and decisions | The feature issue |
 | Long plans | An artifact on that issue |
 | Parallel pieces | Sub-issues |
-| Test results, screenshots, review | The pull request |
+| Test results, screenshots, review | The pull request, or the issue or commit message for a direct push |
 | How the app works | `docs/app/` in the repo, when `App docs: on` |
 | Project values and rules | `AGENTS.md`, imported by `CLAUDE.md` with `@AGENTS.md` |
 
@@ -113,6 +113,16 @@ Copy `plugins/build-loop/skills/build-loop/` into your agent's skills folder.
 - **Parallel work.** The lead picks the lane. You can also ask: "Split this across parallel builders."
 
 Keep your project's own notes on the loop in its rules file. A second skill named `build-loop` clashes with the plugin's.
+
+### Early builds: push straight to main
+
+Before an app has real users, real data, or live payments, you can skip pull requests. Add this line to the build loop block in the rules file:
+
+```text
+- Ship: direct push until the first real user, real data, or live payment
+```
+
+Every change still gets the same checks and review before the push. When the condition is met, the loop goes back to pull requests and tells you. Without the line, every change goes through a pull request. A tool or branch protection that blocks pushes to main still wins, and the loop then opens a pull request.
 
 ### App docs
 

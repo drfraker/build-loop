@@ -1,6 +1,6 @@
 # Parallel lane
 
-The lead splits the change, builds the shared parts, runs builders side by side, and joins their work into one branch and one PR.
+The lead splits the change, builds the shared parts, runs builders side by side, and joins their work into one branch, which ships once (`SKILL.md` step 5).
 
 ## Use the harness first
 

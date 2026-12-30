@@ -2,6 +2,12 @@
 
 The newest version is first. **Project steps** means that each project needs an update (`references/setup.md`). **No project steps** means that the plugin update is enough.
 
+## 5.1.0 (2026-12-30)
+
+**No project steps.** Projects keep using pull requests until the owner adds the new line.
+
+- **Direct push for early builds.** With `Ship: direct push until the first real user, real data, or live payment` in the rules file, a proven change goes straight to the base branch, with no PR and no wait for a merge. The check, walkthrough, and review stay the same. Proof goes on the issue, or in the commit message for a Small change. When the condition is met, the lead switches the line back to `Ship: pull request`.
+
 ## 5.0.0 (2026-12-29)
 
 **Project steps.** The update in `references/setup.md` works from any older version and replaces the steps of every version before this one.

@@ -17,7 +17,7 @@ Take the first that fits; switch lanes if the work changes.
 
 | Lane | When | How |
 | --- | --- | --- |
-| **Small** | Clear from the ask, stays in one area | No issue. Build, prove, open the PR. The lead reviews its own diff, unless risky. |
+| **Small** | Clear from the ask, stays in one area | No issue. Build, prove, ship. The lead reviews its own diff, unless risky. |
 | **Normal** | New behavior, or a choice the owner must make | Spec on an issue. The lead builds. Fresh walkthrough and reviewer. |
 | **Parallel** | Normal change with 2+ pieces sharing no files (~30 min+ each) | Read `references/parallel.md`. |
 
@@ -60,7 +60,17 @@ Done when the check passes on the last commit, each Done-when check has proof, a
 
 ## 5. Ship
 
-Open one PR closing the issue, with proof in the body (`references/github.md`). Use the harness's PR watcher for CI and comments when available (Claude Code `/steward` or Cloud Auto-fix, Antigravity `babysit`; prefer `/steward` over `/ship` so review is not rerun). The owner merges unless the rules file says otherwise. File follow-up ideas with label `idea`; record decisions on the issue they belong to.
+The `Ship:` line in the rules file picks the way. No line means a pull request.
+
+**Direct push** (`Ship: direct push until ...`) is for an early build with no real users, real data, or live money. Step 4 stays the same; only the PR and the wait for a merge go away. Push the proven commit to the base branch and record the proof (`references/github.md`, "Direct push"). Where this skill says "in the PR", use that record. Open a PR instead when:
+
+- the `until` condition is met, or this change meets it. Set the line to `Ship: pull request` in that PR, and tell the owner;
+- the change loosens a check, or a push to the base branch deploys to production;
+- the harness or branch protection does not allow the push. Do not work around it.
+
+Only the owner turns direct push on.
+
+**Pull request.** Open one PR closing the issue, with proof in the body (`references/github.md`). Use the harness's PR watcher for CI and comments when available (Claude Code `/steward` or Cloud Auto-fix, Antigravity `babysit`; prefer `/steward` over `/ship` so review is not rerun). The owner merges unless the rules file says otherwise. File follow-up ideas with label `idea`; record decisions on the issue they belong to.
 
 ## Rules that always hold
 
