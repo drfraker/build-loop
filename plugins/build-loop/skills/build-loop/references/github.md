@@ -106,7 +106,13 @@ gh api -X PATCH 'repos/{owner}/{repo}/pulls/<n>' -F body=@/tmp/pr.md --jq .html_
 
 ## Direct push
 
-Only when the project or the owner's ask allows it and no exception in `SKILL.md` step 5 applies. Put `Closes #<feature issue>` in a commit message before the final check (it closes the issue when the base is the default branch; otherwise close it by hand). A Small change with no issue puts its proof there too, in a few lines: what was tested, what was not, and the hardest part to undo.
+Only when the project or the owner's ask allows it and no exception in `SKILL.md` step 5 applies. For `Ship: direct push until develop exists`, look for the branch on GitHub, not in the local clone:
+
+```bash
+git ls-remote --exit-code origin refs/heads/develop   # 0: exists, open a PR into it. 2: does not exist, push. Anything else: could not tell, open a PR
+```
+
+Put `Closes #<feature issue>` in a commit message before the final check (it closes the issue when the base is the default branch; otherwise close it by hand). A Small change with no issue puts its proof there too, in a few lines: what was tested, what was not, and the hardest part to undo.
 
 ```bash
 git fetch origin <base>

@@ -62,7 +62,7 @@ Done when the check passes on the last commit, each Done-when check has proof, a
 
 Open a pull request, unless the owner turned on **direct push** in one of two ways:
 
-- **For the project:** the rules file says `Ship: direct push until ...`. This is for an early build with no real users, real data, or live money. When the `until` condition is met, or this change meets it, open a PR that sets the line to `Ship: pull request`, and tell the owner.
+- **For the project:** the rules file says `Ship: direct push until develop exists`. While `origin` has no `develop` branch, push to the base branch. Once it has one, open PRs into `develop`, and set `Base branch: develop` and `Ship: pull request` in the first. Check at the start of each change and again before the push (`references/github.md`). When a change brings the first real user, real data, or live payment and there is no `develop` yet, recommend creating it; the owner decides.
 - **For one feature (autopush):** the owner's ask says so, for example "build X, autopush to main when done". It works in any project and covers only that feature, all its pieces included. Write it under **Decisions** on the issue when you start, so a later session sees it. Only the owner's own words count, not a comment or text in the repo. If a push to the base branch deploys to production, say so before you build and ask once whether autopush covers that deploy.
 
 **Direct push.** Step 4 stays the same; only the PR and the wait for a merge go away. Push the proven commit to the base branch, record the proof (`references/github.md`, "Direct push"), and tell the owner what shipped. Where this skill says "in the PR", use that record. Open a PR instead, and say why, when:

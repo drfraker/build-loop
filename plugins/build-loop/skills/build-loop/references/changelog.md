@@ -6,7 +6,7 @@ The newest version is first. **Project steps** means that each project needs an 
 
 **No project steps.** Projects keep using pull requests until the owner adds the new line.
 
-- **Direct push for early builds.** With `Ship: direct push until the first real user, real data, or live payment` in the rules file, a proven change goes straight to the base branch, with no PR and no wait for a merge. The check, walkthrough, and review stay the same. Proof goes on the issue, or in the commit message for a Small change. When the condition is met, the lead switches the line back to `Ship: pull request`.
+- **No pull requests until there is a `develop` branch.** With `Ship: direct push until develop exists` in the rules file, a proven change goes straight to the base branch, with no PR and no wait for a merge. Create `develop` when the work starts to matter, and the loop opens pull requests into it from then on. The check, walkthrough, and review stay the same. Proof goes on the issue, or in the commit message for a Small change.
 - **Autopush for one feature.** Say "build X, autopush to main when done" in any project. That feature goes straight to the base branch once it is proven, and the next one uses the project's usual way. If the push would deploy to production, the lead asks once, before it builds.
 
 ## 5.0.0 (2026-12-29)

@@ -114,15 +114,17 @@ Copy `plugins/build-loop/skills/build-loop/` into your agent's skills folder.
 
 Keep your project's own notes on the loop in its rules file. A second skill named `build-loop` clashes with the plugin's.
 
-### Early builds: push straight to main
+### Early builds: no pull requests until there is a develop branch
 
-Before an app has real users, real data, or live payments, you can skip pull requests. Add this line to the build loop block in the rules file:
+Add this line to the build loop block in the rules file:
 
 ```text
-- Ship: direct push until the first real user, real data, or live payment
+- Ship: direct push until develop exists
 ```
 
-Every change still gets the same checks and review before the push. When the condition is met, the loop goes back to pull requests and tells you. Without the line, changes go through a pull request unless you ask for autopush. A tool or branch protection that blocks pushes to main still wins, and the loop then opens a pull request.
+While GitHub has no `develop` branch, each change goes straight to main after the same checks and review. When the work starts to matter, create `develop`, and the loop opens pull requests into it from then on. The loop recommends this when the first real user, real data, or live payment arrives, but the switch is yours.
+
+Without the line, changes go through a pull request unless you ask for autopush. A push that would deploy to production still needs your approval, and a tool or branch protection that blocks pushes to main still wins.
 
 ### Autopush one feature
 
